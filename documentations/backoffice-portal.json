@@ -1,0 +1,508 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Agent360 Backoffice Portal API",
+    "description": "Backoffice portal retrieval, KPI and ledger (GL accounts, journal entries, pump in/out).",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3091/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://agent360.onrender.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "tags": [
+    { "name": "Backoffice Portal", "description": "Admin retrieval routes" },
+    { "name": "KPI", "description": "Tenant KPIs and aggregates" },
+    { "name": "Ledger", "description": "General Ledger accounts and journal entries" },
+    { "name": "Pump", "description": "Pump in/out tied to GL accounts" },
+    { "name": "Auth PIN", "description": "Auth PIN management (required for pump)" }
+  ],
+  "paths": {
+    "/backoffice/portal/users": {
+      "get": {
+        "tags": ["Backoffice Portal"],
+        "summary": "List tenant staff/users",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/page" },
+          { "$ref": "#/components/parameters/limit" },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "role", "in": "query", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/backoffice/portal/users/{id}": {
+      "get": {
+        "tags": ["Backoffice Portal"],
+        "summary": "Get a tenant staff/user by id",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/idPath" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/backoffice/portal/agents": {
+      "get": {
+        "tags": ["Backoffice Portal"],
+        "summary": "List tenant agents (field users)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/page" },
+          { "$ref": "#/components/parameters/limit" },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/backoffice/portal/agents/{id}": {
+      "get": {
+        "tags": ["Backoffice Portal"],
+        "summary": "Get agent by id",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/idPath" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/backoffice/portal/customers": {
+      "get": {
+        "tags": ["Backoffice Portal"],
+        "summary": "List tenant customers",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/page" },
+          { "$ref": "#/components/parameters/limit" },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "createdBy", "in": "query", "schema": { "type": "string" } },
+          {
+            "name": "businessSize",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Small", "Medium", "Large", "Enterprise"] }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/backoffice/portal/customers/{id}": {
+      "get": {
+        "tags": ["Backoffice Portal"],
+        "summary": "Get tenant customer by id",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/idPath" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/backoffice/portal/transactions": {
+      "get": {
+        "tags": ["Backoffice Portal"],
+        "summary": "List tenant transactions",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/page" },
+          { "$ref": "#/components/parameters/limit" },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Deposit", "Withdrawal", "Advance"] }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Pending", "Completed", "Failed", "Reversed"] }
+          },
+          { "name": "agentId", "in": "query", "schema": { "type": "string" } },
+          { "name": "customerId", "in": "query", "schema": { "type": "string" } },
+          { "$ref": "#/components/parameters/startDate" },
+          { "$ref": "#/components/parameters/endDate" },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/backoffice/portal/transactions/{id}": {
+      "get": {
+        "tags": ["Backoffice Portal"],
+        "summary": "Get tenant transaction by id",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/idPath" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/backoffice/kpi/overview": {
+      "get": {
+        "tags": ["KPI"],
+        "summary": "KPI overview",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/startDate" },
+          { "$ref": "#/components/parameters/endDate" },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Pending", "Completed", "Failed", "Reversed"] }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/backoffice/kpi/daily-transactions": {
+      "get": {
+        "tags": ["KPI"],
+        "summary": "Daily transaction series",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/startDate" },
+          { "$ref": "#/components/parameters/endDate" },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Pending", "Completed", "Failed", "Reversed"] }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" }
+        }
+      }
+    },
+    "/backoffice/kpi/agents": {
+      "get": {
+        "tags": ["KPI"],
+        "summary": "Top agents by amount",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/startDate" },
+          { "$ref": "#/components/parameters/endDate" },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Pending", "Completed", "Failed", "Reversed"] }
+          },
+          { "$ref": "#/components/parameters/limit" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" }
+        }
+      }
+    },
+    "/backoffice/user/auth-pin/set": {
+      "post": {
+        "tags": ["Auth PIN"],
+        "summary": "Set auth PIN (required for pump)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["authPin"],
+                "properties": {
+                  "authPin": { "type": "string", "minLength": 4, "maxLength": 12 },
+                  "confirmAuthPin": { "type": "string", "minLength": 4, "maxLength": 12 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/backoffice/user/auth-pin/change": {
+      "post": {
+        "tags": ["Auth PIN"],
+        "summary": "Change auth PIN",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["oldAuthPin", "newAuthPin"],
+                "properties": {
+                  "oldAuthPin": { "type": "string", "minLength": 4, "maxLength": 12 },
+                  "newAuthPin": { "type": "string", "minLength": 4, "maxLength": 12 },
+                  "confirmNewAuthPin": { "type": "string", "minLength": 4, "maxLength": 12 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/OkResponse" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/backoffice/ledger/gl-accounts": {
+      "get": {
+        "tags": ["Ledger"],
+        "summary": "List GL accounts",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/page" },
+          { "$ref": "#/components/parameters/limit" },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["ASSET", "LIABILITY", "EQUITY", "INCOME", "EXPENSE"] }
+          },
+          { "name": "isActive", "in": "query", "schema": { "type": "boolean" } }
+        ],
+        "responses": { "200": { "$ref": "#/components/responses/OkResponse" } }
+      },
+      "post": {
+        "tags": ["Ledger"],
+        "summary": "Create GL account",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/GLAccountInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/OkResponse" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/backoffice/ledger/gl-accounts/{id}": {
+      "get": {
+        "tags": ["Ledger"],
+        "summary": "Get GL account",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/idPath" }],
+        "responses": { "200": { "$ref": "#/components/responses/OkResponse" } }
+      },
+      "patch": {
+        "tags": ["Ledger"],
+        "summary": "Update GL account",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/idPath" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/GLAccountUpdate" }
+            }
+          }
+        },
+        "responses": { "200": { "$ref": "#/components/responses/OkResponse" } }
+      }
+    },
+    "/backoffice/ledger/journal-entries": {
+      "get": {
+        "tags": ["Ledger"],
+        "summary": "List journal entries",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/page" },
+          { "$ref": "#/components/parameters/limit" },
+          { "$ref": "#/components/parameters/startDate" },
+          { "$ref": "#/components/parameters/endDate" },
+          { "name": "sourceType", "in": "query", "schema": { "type": "string" } },
+          { "name": "entryNo", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "$ref": "#/components/responses/OkResponse" } }
+      }
+    },
+    "/backoffice/ledger/journal-entries/{id}": {
+      "get": {
+        "tags": ["Ledger"],
+        "summary": "Get journal entry",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/idPath" }],
+        "responses": { "200": { "$ref": "#/components/responses/OkResponse" } }
+      }
+    },
+    "/backoffice/ledger/pumps/in": {
+      "post": {
+        "tags": ["Pump"],
+        "summary": "Pump in",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PumpInput" } } }
+        },
+        "responses": { "201": { "$ref": "#/components/responses/OkResponse" } }
+      }
+    },
+    "/backoffice/ledger/pumps/out": {
+      "post": {
+        "tags": ["Pump"],
+        "summary": "Pump out",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PumpInput" } } }
+        },
+        "responses": { "201": { "$ref": "#/components/responses/OkResponse" } }
+      }
+    },
+    "/backoffice/ledger/pumps": {
+      "get": {
+        "tags": ["Pump"],
+        "summary": "List pumps",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/page" },
+          { "$ref": "#/components/parameters/limit" },
+          { "name": "type", "in": "query", "schema": { "type": "string", "enum": ["IN", "OUT"] } },
+          { "name": "glAccountId", "in": "query", "schema": { "type": "string" } },
+          { "$ref": "#/components/parameters/startDate" },
+          { "$ref": "#/components/parameters/endDate" }
+        ],
+        "responses": { "200": { "$ref": "#/components/responses/OkResponse" } }
+      }
+    },
+    "/backoffice/ledger/pumps/{id}": {
+      "get": {
+        "tags": ["Pump"],
+        "summary": "Get pump by id",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/idPath" }],
+        "responses": { "200": { "$ref": "#/components/responses/OkResponse" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    },
+    "parameters": {
+      "page": { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+      "limit": { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } },
+      "idPath": { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+      "startDate": { "name": "startDate", "in": "query", "schema": { "type": "string", "format": "date-time" } },
+      "endDate": { "name": "endDate", "in": "query", "schema": { "type": "string", "format": "date-time" } }
+    },
+    "schemas": {
+      "ResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {},
+          "message": { "type": "string" },
+          "status": { "type": "integer" },
+          "error": {}
+        }
+      },
+      "GLAccountInput": {
+        "type": "object",
+        "required": ["code", "name", "type"],
+        "properties": {
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "type": { "type": "string", "enum": ["ASSET", "LIABILITY", "EQUITY", "INCOME", "EXPENSE"] },
+          "normalBalance": { "type": "string", "enum": ["DEBIT", "CREDIT"] },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "GLAccountUpdate": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "type": { "type": "string", "enum": ["ASSET", "LIABILITY", "EQUITY", "INCOME", "EXPENSE"] },
+          "normalBalance": { "type": "string", "enum": ["DEBIT", "CREDIT"] },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "PumpInput": {
+        "type": "object",
+        "required": ["glAccountId", "amount", "authPin"],
+        "properties": {
+          "glAccountId": { "type": "string" },
+          "offsetGlAccountId": { "type": "string" },
+          "amount": { "type": "number", "minimum": 0.01 },
+          "currency": { "type": "string", "example": "NGN" },
+          "narration": { "type": "string" },
+          "receiptFile": { "type": "string", "description": "Optional base64 receipt file" },
+          "receiptMimeType": { "type": "string" },
+          "receiptFilename": { "type": "string" },
+          "authPin": { "type": "string" }
+        }
+      }
+    },
+    "responses": {
+      "OkResponse": {
+        "description": "Standard response",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ResponseDto" }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Unauthorized",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResponseDto" } } }
+      },
+      "Forbidden": {
+        "description": "Forbidden",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResponseDto" } } }
+      },
+      "NotFound": {
+        "description": "Not Found",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResponseDto" } } }
+      },
+      "Conflict": {
+        "description": "Conflict",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResponseDto" } } }
+      }
+    }
+  }
+}
+

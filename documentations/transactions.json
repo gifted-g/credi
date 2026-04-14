@@ -1,0 +1,453 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Transaction Management API",
+    "description": "API for managing financial transactions including deposits, withdrawals, and advances with offline synchronization capabilities",
+    "version": "1.0.0",
+    "contact": {
+      "name": "API Support",
+      "email": "support@yourdomain.com"
+    }
+  },
+  "servers": [
+     {
+      "url": "https://agent360.onrender.com/api/v1",
+      "description": "Production API"
+    },
+    {
+      "url": "https://agent360.onrender.com/api/v1",
+      "description": "Sandbox Environment"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Transactions",
+      "description": "Financial transaction operations"
+    }
+  ],
+  "paths": {
+    "/transactions": {
+      "post": {
+        "tags": ["Transactions"],
+        "summary": "Create a transaction",
+        "description": "Creates a new financial transaction (deposit, withdrawal, or advance) for a customer",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transaction created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transactions/bulk": {
+      "post": {
+        "tags": ["Transactions"],
+        "summary": "Bulk create transactions",
+        "description": "Creates multiple transactions in a single operation for offline synchronization",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TransactionInput"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transactions created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkCreateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transactions/customer/{customerId}": {
+      "get": {
+        "tags": ["Transactions"],
+        "summary": "Get customer transactions",
+        "description": "Retrieves transactions for a specific customer with filtering options",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/customerId"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/transactionType"
+          },
+          {
+            "$ref": "#/components/parameters/status"
+          },
+          {
+            "$ref": "#/components/parameters/startDate"
+          },
+          {
+            "$ref": "#/components/parameters/endDate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transactions retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transactions/sync/offline": {
+      "post": {
+        "tags": ["Transactions"],
+        "summary": "Sync offline transactions",
+        "description": "Synchronizes transactions created in offline mode with the central database",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/SyncByIdRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SyncByDataRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transactions synced successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "parameters": {
+      "customerId": {
+        "name": "customerId",
+        "in": "path",
+        "description": "ID of the customer",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "mongo-id"
+        }
+      },
+      "page": {
+        "name": "page",
+        "in": "query",
+        "description": "Page number for pagination",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "limit": {
+        "name": "limit",
+        "in": "query",
+        "description": "Number of items per page",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      },
+      "transactionType": {
+        "name": "type",
+        "in": "query",
+        "description": "Filter by transaction type",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": ["Deposit", "Withdrawal", "Advance"]
+        }
+      },
+      "status": {
+        "name": "status",
+        "in": "query",
+        "description": "Filter by transaction status",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": ["Pending", "Completed", "Failed", "Reversed"]
+        }
+      },
+      "startDate": {
+        "name": "startDate",
+        "in": "query",
+        "description": "Start date for filtering transactions",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "endDate": {
+        "name": "endDate",
+        "in": "query",
+        "description": "End date for filtering transactions",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "schemas": {
+      "TransactionInput": {
+        "type": "object",
+        "required": ["customerId", "type", "amount"],
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "mongo-id",
+            "description": "ID of the customer associated with the transaction"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Deposit", "Withdrawal", "Advance"],
+            "description": "Type of transaction"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Transaction amount"
+          },
+          "currency": {
+            "type": "string",
+            "default": "NGN",
+            "description": "Currency code (ISO 4217)"
+          },
+        
+          "deviceInfo": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Information about the device used for the transaction"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Additional metadata for the transaction"
+          }
+        }
+      },
+      "SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Response data"
+          },
+          "message": {
+            "type": "string",
+            "description": "Success message"
+          },
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code"
+          }
+        }
+      },
+      "BulkCreateResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "transactions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              },
+              "syncId": {
+                "type": "string",
+                "description": "Synchronization ID for the bulk operation"
+              },
+              "count": {
+                "type": "integer",
+                "description": "Number of transactions created"
+              }
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          }
+        }
+      },
+      "TransactionListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "transactions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              },
+              "total": {
+                "type": "integer",
+                "description": "Total number of transactions"
+              },
+              "page": {
+                "type": "integer",
+                "description": "Current page number"
+              },
+              "pages": {
+                "type": "integer",
+                "description": "Total number of pages"
+              }
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          }
+        }
+      },
+      "SyncByIdRequest": {
+        "type": "object",
+        "required": ["syncId"],
+        "properties": {
+          "syncId": {
+            "type": "string",
+            "description": "Synchronization ID from a previous bulk operation"
+          }
+        }
+      },
+      "SyncByDataRequest": {
+        "type": "object",
+        "required": ["transactions"],
+        "properties": {
+          "transactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionInput"
+            },
+            "description": "Individual transactions to synchronize"
+          }
+        }
+      },
+      "Transaction": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string",
+            "format": "mongo-id"
+          },
+          "transactionId": {
+            "type": "string",
+            "description": "Unique transaction identifier"
+          },
+          "customerId": {
+            "type": "object",
+            "properties": {
+              "_id": {
+                "type": "string",
+                "format": "mongo-id"
+              },
+              "customerName": {
+                "type": "string"
+              },
+              "businessName": {
+                "type": "string"
+              }
+            }
+          },
+          "type": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,673 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Customer Management API",
+    "description": "Comprehensive API for managing customer profiles with full CRUD operations including bulk actions",
+    "version": "1.1.0",
+    "contact": {
+      "name": "API Support",
+      "email": "support@yourdomain.com",
+      "url": "https://support.yourdomain.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://yourdomain.com/license"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://agent360.onrender.com/api/v1",
+      "description": "Production API"
+    },
+    {
+      "url": "https://agent360.onrender.com/api/v1",
+      "description": "Sandbox Environment"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Customer Management",
+      "description": "Endpoints for customer profile operations"
+    }
+  ],
+  "paths": {
+    "/customers": {
+      "post": {
+        "tags": ["Customer Management"],
+        "summary": "Create a new customer",
+        "description": "Registers a new customer with required personal and business information",
+        "operationId": "createCustomer",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerInput"
+              },
+              "examples": {
+                "basicCustomer": {
+                  "value": {
+                    "customerName": "John Doe",
+                    "businessName": "Doe Enterprises",
+                    "location": "Lagos, Nigeria",
+                    "email": "john.doe@example.com",
+                    "phoneNumber": "+2348012345678",
+                    "businessSize": "Medium"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Customer created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["Customer Management"],
+        "summary": "List customers",
+        "description": "Retrieves paginated list of customers with filtering options",
+        "operationId": "listCustomers",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/search"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customers/{customerId}": {
+      "get": {
+        "tags": ["Customer Management"],
+        "summary": "Get customer details",
+        "description": "Retrieves complete details for a specific customer",
+        "operationId": "getCustomer",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/customerId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Customer not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Customer Management"],
+        "summary": "Update customer",
+        "description": "Updates customer information. Note: Some fields cannot be modified after creation.",
+        "operationId": "updateCustomer",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/customerId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerUpdateInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Customer updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Customer Management"],
+        "summary": "Delete customer",
+        "description": "Permanently removes a customer record",
+        "operationId": "deleteCustomer",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/customerId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Customer deleted successfully"
+          }
+        }
+      }
+    },
+    "/customers/batch": {
+      "post": {
+        "tags": ["Customer Management"],
+        "summary": "Bulk create customers",
+        "description": "Creates multiple customers in a single operation",
+        "operationId": "bulkCreateCustomers",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CustomerInput"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "207": {
+            "description": "Multi-status response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Customer Management"],
+        "summary": "Bulk update customers",
+        "description": "Updates multiple customers in a single operation",
+        "operationId": "bulkUpdateCustomers",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "207": {
+            "description": "Multi-status response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Customer Management"],
+        "summary": "Bulk delete customers",
+        "description": "Deletes multiple customers in a single operation",
+        "operationId": "bulkDeleteCustomers",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "207": {
+            "description": "Multi-status response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Standard JWT authentication"
+      }
+    },
+    "parameters": {
+      "customerId": {
+        "name": "customerId",
+        "in": "path",
+        "description": "Unique identifier of the customer",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid",
+          "example": "550e8400-e29b-41d4-a716-446655440000"
+        }
+      },
+      "page": {
+        "name": "page",
+        "in": "query",
+        "description": "Page number for pagination",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "limit": {
+        "name": "limit",
+        "in": "query",
+        "description": "Number of items per page",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      },
+      "search": {
+        "name": "search",
+        "in": "query",
+        "description": "Search term for filtering customers",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "schemas": {
+      "CustomerInput": {
+        "type": "object",
+        "required": [
+          "customerName",
+          "businessName",
+          "location",
+          "email",
+          "phoneNumber",
+          "businessSize"
+        ],
+        "properties": {
+          "customerName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "John Doe"
+          },
+          "businessName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Doe Enterprises"
+          },
+          "location": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Lagos, Nigeria"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "john.doe@example.com"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$",
+            "example": "+2348012345678"
+          },
+          "businessSize": {
+            "type": "string",
+            "enum": ["Small", "Medium", "Large", "Enterprise"],
+            "example": "Medium"
+          },
+          "locationContactPhone": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$",
+            "example": "+2348023456789"
+          },
+          "locationContactEmail": {
+            "type": "string",
+            "format": "email",
+            "example": "office.lagos@example.com"
+          }
+        }
+      },
+      "CustomerUpdateInput": {
+        "type": "object",
+        "properties": {
+          "customerName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "John Doe Updated"
+          },
+          "businessName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Doe Enterprises Ltd"
+          },
+          "location": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Abuja, Nigeria"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$",
+            "example": "+2348098765432"
+          },
+          "businessSize": {
+            "type": "string",
+            "enum": ["Small", "Medium", "Large", "Enterprise"],
+            "example": "Large"
+          },
+          "locationContactPhone": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{1,14}$",
+            "example": "+2348034567890"
+          },
+          "locationContactEmail": {
+            "type": "string",
+            "format": "email",
+            "example": "office.abuja@example.com"
+          }
+        }
+      },
+      "CustomerResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "example": "550e8400-e29b-41d4-a716-446655440000"
+              },
+              "customerName": {
+                "type": "string",
+                "example": "John Doe"
+              },
+              "businessName": {
+                "type": "string",
+                "example": "Doe Enterprises"
+              },
+              "location": {
+                "type": "string",
+                "example": "Lagos, Nigeria"
+              },
+              "email": {
+                "type": "string",
+                "format": "email",
+                "example": "john.doe@example.com"
+              },
+              "phoneNumber": {
+                "type": "string",
+                "example": "+2348012345678"
+              },
+              "businessSize": {
+                "type": "string",
+                "example": "Medium"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "example": "2023-01-01T12:00:00Z"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "example": "2023-01-02T10:30:00Z"
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "example": 200
+              },
+              "message": {
+                "type": "string",
+                "example": "Operation successful"
+              }
+            }
+          }
+        }
+      },
+      "CustomerListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerResponse/properties/data"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "example": 100
+              },
+              "page": {
+                "type": "integer",
+                "example": 1
+              },
+              "limit": {
+                "type": "integer",
+                "example": 20
+              },
+              "pages": {
+                "type": "integer",
+                "example": 5
+              }
+            }
+          }
+        }
+      },
+      "BulkUpdateRequest": {
+        "type": "object",
+        "required": ["ids", "updateData"],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "example": ["550e8400-e29b-41d4-a716-446655440000"]
+          },
+          "updateData": {
+            "$ref": "#/components/schemas/CustomerUpdateInput"
+          }
+        }
+      },
+      "BulkDeleteRequest": {
+        "type": "object",
+        "required": ["ids"],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "example": ["550e8400-e29b-41d4-a716-446655440000"]
+          }
+        }
+      },
+      "BatchResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "status": {
+                  "type": "integer",
+                  "example": 200
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Success"
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "successCount": {
+                "type": "integer",
+                "example": 5
+              },
+              "errorCount": {
+                "type": "integer",
+                "example": 1
+              },
+              "total": {
+                "type": "integer",
+                "example": 6
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "example": "VALIDATION_ERROR"
+              },
+              "message": {
+                "type": "string",
+                "example": "Invalid input data"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "example": "email"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Must be a valid email address"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "example": 400
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time",
+                "example": "2023-01-01T12:00:00Z"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

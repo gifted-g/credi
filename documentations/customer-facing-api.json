@@ -1,0 +1,738 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Agent360 Customer-Facing API",
+    "description": "Mobile customer app endpoints. Base path on the server: `/api/v1/customer-facer`. JWT access tokens use audience `agent360-customers` (configurable via `CUSTOMER_JWT_AUDIENCE`). Send `Authorization: Bearer <accessToken>` on protected routes. **Tenancy** in request bodies is resolved to a company by MongoDB `_id`, `slug`, or exact `name`.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Agent360 Support",
+      "url": "https://agent360.onrender.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3091/api/v1/customer-facer",
+      "description": "Local (Express default port 3091)"
+    },
+    {
+      "url": "https://agent360.onrender.com/api/v1/customer-facer",
+      "description": "Production example"
+    }
+  ],
+  "tags": [
+    { "name": "Tenancy", "description": "Discover companies / tenants" },
+    { "name": "Auth", "description": "Sign up, sign in, password flows" },
+    { "name": "User", "description": "Profile and session" },
+    { "name": "Accounts", "description": "Balances and transaction history" },
+    { "name": "2FA", "description": "Phone OTP (logged server-side until SMS is integrated)" },
+    { "name": "KYC", "description": "Customer verification uploads" },
+    { "name": "Settings", "description": "Notification and security preferences" },
+    { "name": "Agent", "description": "Linked agent for the customer" },
+    { "name": "Notifications", "description": "In-app notifications" },
+    { "name": "Support", "description": "Support chat session bootstrap" }
+  ],
+  "paths": {
+    "/tenancies": {
+      "get": {
+        "tags": ["Tenancy"],
+        "summary": "List active companies",
+        "description": "Returns tenancy keys for the mobile app (`id`, `name`, `slug`, `tenancy`). Use `tenancy` in sign-in/sign-up when moving off a static client list.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Envelope" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tenancies/{tenancyValue}/agents": {
+      "get": {
+        "tags": ["Tenancy"],
+        "summary": "List agents for a tenant",
+        "description": "Public directory of active backoffice users with role AGENT for the resolved company (`tenancyValue` = company id, slug, or name).",
+        "parameters": [
+          {
+            "name": "tenancyValue",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK — `data.agents[]` with firstName, lastName, agentCode",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Envelope" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/auth/sign-up": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Register customer account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SignUpRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created; returns tokens and user payload",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Envelope" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/auth/sign-in": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Sign in",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SignInRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Envelope" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Refresh access token",
+        "description": "Body: `{ \"refreshToken\": \"...\" }` (customer refresh JWT, audience `agent360-customers-refresh` by default). Returns new access + refresh pair.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["refreshToken"],
+                "properties": {
+                  "refreshToken": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/auth/sign-out": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Sign out (best-effort)",
+        "description": "Always returns 200; client should discard tokens. Server does not maintain a session blacklist yet.",
+        "security": [{ "CustomerBearer": [] }],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Request password reset OTP",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TenancyPhone" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Generic success (does not confirm whether phone exists)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Envelope" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/auth/forgot-password/verify-otp": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Verify reset OTP",
+        "description": "Returns a short-lived `resetToken` (JWT, temp audience). Use it with `POST /auth/reset-password` and header `Authorization: Bearer <resetToken>`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/TenancyPhone" },
+                  {
+                    "type": "object",
+                    "required": ["code"],
+                    "properties": {
+                      "code": { "type": "string", "minLength": 4, "maxLength": 8 }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Complete password reset",
+        "description": "**Option A:** `Authorization: Bearer <resetToken>` (from forgot-password verify-otp) and body `{ \"newPassword\": \"...\" }` (min 8 chars). **Option B:** One-shot body: `phone`, `tenancy`, `code`, `newPassword`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": ["newPassword"],
+                    "properties": {
+                      "newPassword": { "type": "string", "minLength": 8 }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": ["phone", "tenancy", "code", "newPassword"],
+                    "properties": {
+                      "phone": { "type": "string" },
+                      "tenancy": { "type": "string" },
+                      "code": { "type": "string" },
+                      "newPassword": { "type": "string", "minLength": 8 }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "example": "Bearer <resetToken>" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/auth/change-password": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Change password (authenticated)",
+        "security": [{ "CustomerBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["currentPassword", "newPassword"],
+                "properties": {
+                  "currentPassword": { "type": "string" },
+                  "newPassword": { "type": "string", "minLength": 8 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/2fa/send-otp": {
+      "post": {
+        "tags": ["2FA"],
+        "summary": "Send 2FA OTP to phone",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TenancyPhone" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/2fa/verify-otp": {
+      "post": {
+        "tags": ["2FA"],
+        "summary": "Verify 2FA OTP",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/TenancyPhone" },
+                  {
+                    "type": "object",
+                    "required": ["code"],
+                    "properties": {
+                      "code": { "type": "string", "minLength": 4, "maxLength": 8 }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/users/me": {
+      "get": {
+        "tags": ["User"],
+        "summary": "Current user + session summary",
+        "security": [{ "CustomerBearer": [] }],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "tags": ["Settings"],
+        "summary": "Load notification + security settings",
+        "security": [{ "CustomerBearer": [] }],
+        "responses": {
+          "200": {
+            "description": "OK — `data.settings` with `notifications` and `security` objects",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/users/profile": {
+      "post": {
+        "tags": ["User"],
+        "summary": "Update profile",
+        "security": [{ "CustomerBearer": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firstName": { "type": "string" },
+                  "lastName": { "type": "string" },
+                  "email": { "type": "string", "format": "email" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/accounts": {
+      "get": {
+        "tags": ["Accounts"],
+        "summary": "List accounts / wallet balances",
+        "description": "If the account is linked to an agent-created `Customer` with transactions, balances are derived from completed transactions; otherwise a placeholder wallet is returned.",
+        "security": [{ "CustomerBearer": [] }],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/transactions/recent": {
+      "get": {
+        "tags": ["Accounts"],
+        "summary": "Recent transactions (dashboard)",
+        "security": [{ "CustomerBearer": [] }],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/accounts/transactions": {
+      "get": {
+        "tags": ["Accounts"],
+        "summary": "Paginated transaction history",
+        "security": [{ "CustomerBearer": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } }
+        ],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/kyc/selfie": {
+      "post": {
+        "tags": ["KYC"],
+        "summary": "Submit selfie image",
+        "description": "Public: `tenancy`, `phone`, and `image` (URL or base64) to attach to the matching `CustomerAccount` if it exists.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tenancy", "phone", "image"],
+                "properties": {
+                  "tenancy": { "type": "string" },
+                  "phone": { "type": "string" },
+                  "image": { "type": "string", "maxLength": 800000 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/support/chat/session": {
+      "post": {
+        "tags": ["Support"],
+        "summary": "Start a support chat session",
+        "description": "Creates a persisted session row for the tenant + phone. If a `CustomerAccount` exists for that pair, it is linked. Plug a third-party widget using `sessionId` as your correlation key.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tenancy", "phone"],
+                "properties": {
+                  "tenancy": { "type": "string" },
+                  "phone": { "type": "string" },
+                  "topic": { "type": "string", "maxLength": 200 },
+                  "initialMessage": { "type": "string", "maxLength": 5000 },
+                  "message": { "type": "string", "maxLength": 5000, "description": "Alias for initialMessage" },
+                  "channel": { "type": "string", "maxLength": 64, "example": "in_app" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created — `data.sessionId`, `tenancy`, `status`, `createdAt`",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/settings/notifications": {
+      "post": {
+        "tags": ["Settings"],
+        "summary": "Update notification preferences",
+        "security": [{ "CustomerBearer": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pushNotifications": { "type": "boolean" },
+                  "smsNotifications": { "type": "boolean" },
+                  "savingsReminder": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/settings/security": {
+      "post": {
+        "tags": ["Settings"],
+        "summary": "Update security preferences",
+        "security": [{ "CustomerBearer": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "biometricLogin": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/agents/me": {
+      "get": {
+        "tags": ["Agent"],
+        "summary": "Linked agent (from sign-up agent code)",
+        "security": [{ "CustomerBearer": [] }],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/credit-score": {
+      "get": {
+        "tags": ["User"],
+        "summary": "Credit score field for the account",
+        "security": [{ "CustomerBearer": [] }],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "List notifications",
+        "security": [{ "CustomerBearer": [] }],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/notifications/read": {
+      "post": {
+        "tags": ["Notifications"],
+        "summary": "Mark one notification read",
+        "security": [{ "CustomerBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["id"],
+                "properties": {
+                  "id": { "type": "string", "description": "Subdocument id of the notification" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/notifications/read-all": {
+      "post": {
+        "tags": ["Notifications"],
+        "summary": "Mark all notifications read",
+        "security": [{ "CustomerBearer": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "CustomerBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Access token from `POST /auth/sign-in` or `/auth/sign-up`. Audience: `agent360-customers` (default)."
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Validation or bad request",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Envelope" }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing or invalid customer token",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Envelope" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Envelope" }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Conflict (e.g. phone already registered for tenancy)",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Envelope" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Envelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Payload; shape varies by endpoint",
+            "nullable": true
+          },
+          "message": { "type": "string" },
+          "status": { "type": "integer" },
+          "error": { "description": "Present on errors" }
+        }
+      },
+      "TenancyPhone": {
+        "type": "object",
+        "required": ["tenancy", "phone"],
+        "properties": {
+          "tenancy": {
+            "type": "string",
+            "description": "Company MongoDB id, slug, or exact name"
+          },
+          "phone": { "type": "string" }
+        }
+      },
+      "SignInRequest": {
+        "allOf": [
+          { "$ref": "#/components/schemas/TenancyPhone" },
+          {
+            "type": "object",
+            "required": ["password"],
+            "properties": {
+              "password": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "SignUpRequest": {
+        "type": "object",
+        "required": ["tenancy", "firstName", "lastName", "password", "phone"],
+        "properties": {
+          "tenancy": { "type": "string" },
+          "firstName": { "type": "string" },
+          "lastName": { "type": "string" },
+          "password": { "type": "string", "minLength": 8 },
+          "phone": { "type": "string" },
+          "occupation": { "type": "string" },
+          "email": { "type": "string", "format": "email", "description": "Optional" },
+          "agent": { "type": "string", "description": "Agent code from referral" },
+          "addressLine": { "type": "string" },
+          "city": { "type": "string" },
+          "state": { "type": "string" },
+          "country": { "type": "string" },
+          "employmentType": { "type": "string" },
+          "yearsOfOperation": { "description": "String or number from client", "oneOf": [{ "type": "string" }, { "type": "number" }] }
+        }
+      }
+    }
+  }
+}

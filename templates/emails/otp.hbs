@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="{{locale}}" dir="{{textDirection}}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>{{subject}}</title>
+    
+    <!--[if mso]>
+    <noscript>
+      <xml>
+        <o:OfficeDocumentSettings>
+          <o:AllowPNG/>
+          <o:PixelsPerInch>96</o:PixelsPerInch>
+        </o:OfficeDocumentSettings>
+      </xml>
+    </noscript>
+    <![endif]-->
+    
+    <style type="text/css">
+      /* CSS Reset for Email Clients */
+      body, table, td, p, a, li, blockquote {
+        -webkit-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
+      }
+      
+      table, td {
+        mso-table-lspace: 0pt;
+        mso-table-rspace: 0pt;
+      }
+      
+      img {
+        -ms-interpolation-mode: bicubic;
+        border: 0;
+        outline: none;
+        text-decoration: none;
+      }
+      
+      /* Base Styles */
+      body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: {{theme.backgroundColor}};
+        font-family: {{theme.fontFamily}};
+        color: {{theme.textColor}};
+        line-height: 1.6;
+        font-size: 16px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      
+      /* Dark Mode Support */
+      @media (prefers-color-scheme: dark) {
+        .email-container {
+          background-color: {{theme.darkMode.backgroundColor}} !important;
+          color: {{theme.darkMode.textColor}} !important;
+        }
+        
+        .email-header {
+          color: {{theme.darkMode.headingColor}} !important;
+        }
+        
+        .footer {
+          color: {{theme.darkMode.mutedTextColor}} !important;
+        }
+      }
+      
+      /* Container Styles - Enhanced Visual Appeal */
+      .email-wrapper {
+        width: 100% !important;
+        background: linear-gradient(135deg, {{theme.backgroundColor}} 0%, #e8f4f8 50%, {{theme.backgroundColor}} 100%);
+        padding: 30px 20px;
+        box-sizing: border-box;
+        min-height: 100vh;
+      }
+      
+      .email-container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: linear-gradient(145deg, {{theme.containerBackground}} 0%, #fafbfc 100%);
+        border-radius: 25px;
+        padding: 50px 40px;
+        box-shadow: 
+          0 30px 60px rgba(0, 86, 179, 0.08),
+          0 20px 40px rgba(0, 86, 179, 0.06),
+          0 10px 20px rgba(0, 0, 0, 0.04),
+          inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+        overflow: hidden;
+      }
+      
+      .email-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, {{theme.primaryColor}}, #00d4ff, #ff6b9d, {{theme.primaryColor}});
+        background-size: 200% 100%;
+        animation: topBorderFlow 4s ease-in-out infinite;
+      }
+      
+      .email-container::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(0, 86, 179, 0.03) 0%, transparent 50%);
+        animation: backgroundPulse 8s ease-in-out infinite alternate;
+        z-index: -1;
+      }
+      
+      @keyframes topBorderFlow {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+      
+      @keyframes backgroundPulse {
+        0% { opacity: 0.5; transform: scale(1); }
+        100% { opacity: 1; transform: scale(1.1); }
+      }
+      
+      /* Logo Styles - Premium Enhancement */
+      .logo-container {
+        margin-bottom: 40px;
+        text-align: center;
+        position: relative;
+      }
+      
+      .logo-container::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 120%;
+        height: 120%;
+        background: radial-gradient(circle, rgba(0, 86, 179, 0.1) 0%, transparent 70%);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        animation: logoGlow 4s ease-in-out infinite alternate;
+        z-index: -1;
+      }
+      
+      .logo {
+        max-width: {{branding.logoMaxWidth}};
+        height: auto;
+        display: inline-block;
+        vertical-align: middle;
+        filter: drop-shadow(0 10px 20px rgba(0, 86, 179, 0.15));
+        transition: all 0.3s ease;
+        animation: logoFloat 6s ease-in-out infinite;
+      }
+      
+      .logo:hover {
+        transform: scale(1.05);
+        filter: drop-shadow(0 15px 30px rgba(0, 86, 179, 0.25));
+      }
+      
+      @keyframes logoGlow {
+        0% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+        100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1.1); }
+      }
+      
+      @keyframes logoFloat {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-5px); }
+      }
+      
+      /* Typography - Enhanced with Gradient Effects */
+      .email-header {
+        font-size: {{theme.headingFontSize}};
+        background: linear-gradient(135deg, {{theme.headingColor}} 0%, {{theme.primaryColor}} 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0 0 25px 0;
+        font-weight: {{theme.headingFontWeight}};
+        line-height: 1.3;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        position: relative;
+        animation: titleShine 3s ease-in-out infinite alternate;
+      }
+      
+      .email-header::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, {{theme.primaryColor}}, transparent);
+        transform: translateX(-50%);
+        border-radius: 2px;
+        animation: underlineExpand 2s ease-in-out infinite alternate;
+      }
+      
+      .email-subheader {
+        font-size: {{theme.subheadingFontSize}};
+        color: {{theme.subheadingColor}};
+        margin: 0 0 35px 0;
+        font-weight: normal;
+        opacity: 0.9;
+        animation: fadeInUp 1s ease-out;
+      }
+      
+      .email-body {
+        font-size: {{theme.bodyFontSize}};
+        line-height: {{theme.lineHeight}};
+        margin: 25px 0;
+        color: {{theme.textColor}};
+        text-align: {{content.textAlign}};
+        animation: fadeInUp 1s ease-out 0.2s both;
+      }
+      
+      @keyframes titleShine {
+        0% { 
+          background: linear-gradient(135deg, {{theme.headingColor}} 0%, {{theme.primaryColor}} 100%);
+        }
+        100% { 
+          background: linear-gradient(135deg, {{theme.primaryColor}} 0%, #00d4ff 100%);
+        }
+      }
+      
+      @keyframes underlineExpand {
+        0% { width: 60px; opacity: 0.7; }
+        100% { width: 100px; opacity: 1; }
+      }
+      
+      @keyframes fadeInUp {
+        from { 
+          opacity: 0; 
+          transform: translateY(30px); 
+        }
+        to { 
+          opacity: 1; 
+          transform: translateY(0); 
+        }
+      }
+      
+      /* OTP/Code Styles - Enhanced with Flashy Effects */
+      .verification-section {
+        margin: 40px 0;
+        padding: 40px 30px;
+        background: linear-gradient(135deg, {{theme.highlightBackground}} 0%, #ffffff 50%, {{theme.highlightBackground}} 100%);
+        border-radius: 20px;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 86, 179, 0.1), 0 8px 16px rgba(0, 86, 179, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        animation: sectionGlow 3s ease-in-out infinite alternate;
+      }
+      
+      .verification-section::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, {{theme.primaryColor}}, #00d4ff, {{theme.primaryColor}}, #ff6b9d, {{theme.primaryColor}});
+        background-size: 400% 400%;
+        border-radius: 22px;
+        z-index: -1;
+        animation: gradientBorder 4s ease infinite;
+      }
+      
+      .verification-section::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        animation: shimmer 2s infinite;
+        z-index: 1;
+        pointer-events: none;
+      }
+      
+      
+      @keyframes sectionGlow {
+        0% { box-shadow: 0 20px 40px rgba(0, 86, 179, 0.1), 0 8px 16px rgba(0, 86, 179, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8); }
+        100% { box-shadow: 0 25px 50px rgba(0, 86, 179, 0.15), 0 10px 20px rgba(0, 86, 179, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+      }
+      
+      @keyframes gradientBorder {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      
+      @keyframes shimmer {
+        0% { left: -100%; }
+        100% { left: 100%; }
+      }
+      
+      @keyframes pulseGlow {
+        0% { 
+          text-shadow: 
+            0 0 20px rgba(0, 86, 179, 0.3),
+            0 0 40px rgba(0, 86, 179, 0.2),
+            0 0 60px rgba(0, 86, 179, 0.1);
+        }
+        100% { 
+          text-shadow: 
+            0 0 30px rgba(0, 86, 179, 0.4),
+            0 0 60px rgba(0, 86, 179, 0.3),
+            0 0 90px rgba(0, 86, 179, 0.2);
+        }
+      }
+      
+      @keyframes rotateBorder {
+        0% { 
+          background-position: 0% 50%;
+          transform: rotate(0deg);
+        }
+        50% { 
+          background-position: 100% 50%;
+        }
+        100% { 
+          background-position: 0% 50%;
+          transform: rotate(360deg);
+        }
+      }
+      
+      @keyframes sparkle {
+        0%, 100% { 
+          width: 0;
+          height: 0;
+          opacity: 0;
+        }
+        50% { 
+          width: 30px;
+          height: 30px;
+          opacity: 1;
+        }
+      }
+      
+      .verification-instructions {
+        font-size: {{theme.smallFontSize}};
+        color: {{theme.mutedTextColor}};
+        margin-top: 15px;
+        font-style: italic;
+      }
+      
+      /* Button Styles - Enhanced with Premium Effects */
+      .cta-container {
+        margin: 30px 0;
+        text-align: center;
+      }
+      
+      .cta-button {
+        display: inline-block;
+        background: linear-gradient(135deg, {{theme.primaryColor}} 0%, #0066cc 50%, {{theme.primaryColor}} 100%);
+        color: {{theme.buttonTextColor}} !important;
+        padding: {{theme.buttonPadding}};
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: {{theme.buttonFontWeight}};
+        font-size: {{theme.buttonFontSize}};
+        text-align: center;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+        cursor: pointer;
+        min-width: 180px;
+        box-sizing: border-box;
+        position: relative;
+        overflow: hidden;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 
+          0 15px 35px rgba(0, 86, 179, 0.25),
+          0 8px 15px rgba(0, 86, 179, 0.15),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        animation: buttonPulse 3s ease-in-out infinite;
+      }
+      
+      .cta-button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        transition: left 0.6s ease;
+      }
+      
+      .cta-button::after {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;   
+        bottom: -2px;
+        background: linear-gradient(45deg, {{theme.primaryColor}}, #00d4ff, {{theme.primaryColor}});
+        border-radius: 52px;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      
+      .cta-button:hover {
+        transform: translateY(-3px) scale(1.05);
+        background: linear-gradient(135deg, {{theme.primaryColorHover}} 0%, #0052a3 50%, {{theme.primaryColorHover}} 100%);
+        box-shadow: 
+          0 25px 50px rgba(0, 86, 179, 0.35),
+          0 15px 25px rgba(0, 86, 179, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        text-decoration: none !important;
+      }
+      
+      .cta-button:hover::before {
+        left: 100%;
+      }
+      
+      .cta-button:hover::after {
+        opacity: 1;
+      }
+      
+      .cta-button:active {
+        transform: translateY(-1px) scale(1.02);
+      }
+      
+      .cta-button-secondary {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+        color: {{theme.primaryColor}} !important;
+        border: 2px solid {{theme.primaryColor}};
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      
+      .cta-button-secondary:hover {
+        background: linear-gradient(135deg, {{theme.primaryColor}} 0%, #0066cc 50%, {{theme.primaryColor}} 100%);
+        color: {{theme.buttonTextColor}} !important;
+        border-color: transparent;
+      }
+      
+      @keyframes buttonPulse {
+        0%, 100% { 
+          box-shadow: 
+            0 15px 35px rgba(0, 86, 179, 0.25),
+            0 8px 15px rgba(0, 86, 179, 0.15),
+            inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+        50% { 
+          box-shadow: 
+            0 20px 45px rgba(0, 86, 179, 0.3),
+            0 10px 20px rgba(0, 86, 179, 0.2),
+            inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+      }
+      
+      /* Alert/Warning Styles */
+      .alert {
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: {{theme.borderRadius}};
+        text-align: {{content.textAlign}};
+      }
+      
+      .alert-info {
+        background-color: {{theme.infoBackground}};
+        border: {{theme.infoBorder}};
+        color: {{theme.infoTextColor}};
+      }
+      
+      .alert-warning {
+        background-color: {{theme.warningBackground}};
+        border: {{theme.warningBorder}};
+        color: {{theme.warningTextColor}};
+      }
+      
+      .alert-success {
+        background-color: {{theme.successBackground}};
+        border: {{theme.successBorder}};
+        color: {{theme.successTextColor}};
+      }
+      
+      /* Footer Styles */
+      .footer {
+        margin-top: 50px;
+        padding-top: 30px;
+        border-top: {{theme.footerBorder}};
+        text-align: center;
+      }
+      
+      .footer-content {
+        font-size: {{theme.footerFontSize}};
+        color: {{theme.footerTextColor}};
+        line-height: {{theme.lineHeight}};
+      }
+      
+      .footer-links {
+        margin: 20px 0;
+      }
+      
+      .footer-link {
+        color: {{theme.linkColor}};
+        text-decoration: none;
+        margin: 0 10px;
+        font-size: {{theme.footerFontSize}};
+      }
+      
+      .footer-link:hover {
+        color: {{theme.linkHoverColor}};
+        text-decoration: underline;
+      }
+      
+      .footer-legal {
+        font-size: {{theme.legalFontSize}};
+        color: {{theme.mutedTextColor}};
+        margin-top: 20px;
+      }
+      
+      /* Social Media Icons */
+      .social-icons {
+        margin: 20px 0;
+        text-align: center;
+      }
+      
+      .social-icon {
+        display: inline-block;
+        margin: 0 8px;
+      }
+      
+      .social-icon img {
+        width: 24px;
+        height: 24px;
+        vertical-align: middle;
+      }
+      
+      /* Responsive Design - Enhanced Mobile Experience */
+      @media screen and (max-width: 600px) {
+        .email-wrapper {
+          padding: 20px 10px !important;
+          background: linear-gradient(135deg, {{theme.backgroundColor}} 0%, #e8f4f8 100%);
+        }
+        
+        .email-container {
+          padding: 40px 25px !important;
+          border-radius: 20px !important;
+          box-shadow: 
+            0 20px 40px rgba(0, 86, 179, 0.12),
+            0 15px 25px rgba(0, 86, 179, 0.08),
+            inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+        
+        .email-header {
+          font-size: 26px !important;
+        }
+        
+        .verification-section {
+          padding: 35px 20px !important;
+          margin: 35px 0 !important;
+        }
+        
+        .verification-code {
+          font-size: 32px !important;
+          letter-spacing: 5px !important;
+          padding: 18px 25px !important;
+          border-radius: 12px !important;
+        }
+        
+        .cta-button {
+          width: 100% !important;
+          box-sizing: border-box !important;
+          padding: 16px 25px !important;
+          font-size: 17px !important;
+          border-radius: 50px !important;
+        }
+        
+        .footer-link {
+          display: block !important;
+          margin: 12px 0 !important;
+          padding: 8px !important;
+        }
+        
+        .logo {
+          max-width: 130px !important;
+        }
+        
+        .verification-code::before {
+          border-radius: 15px !important;
+        }
+      }
+      
+      /* High Contrast Mode */
+      @media (prefers-contrast: high) {
+        .email-container {
+          border: 2px solid {{theme.highContrastBorder}} !important;
+        }
+        
+        .verification-code {
+          border: 2px solid {{theme.primaryColor}} !important;
+        }
+        
+        .cta-button {
+          border: 2px solid {{theme.primaryColor}} !important;
+        }
+      }
+      
+      /* Reduced Motion */
+      @media (prefers-reduced-motion: reduce) {
+        .cta-button {
+          transition: none !important;
+        }
+      }
+      
+      /* Print Styles */
+      @media print {
+        .email-wrapper {
+          background-color: white !important;
+        }
+        
+        .email-container {
+          box-shadow: none !important;
+          border: 1px solid #ccc !important;
+        }
+        
+        .cta-button {
+          border: 2px solid {{theme.primaryColor}} !important;
+          background-color: white !important;
+          color: {{theme.primaryColor}} !important;
+        }
+      }
+      
+      /* Outlook Specific Fixes */
+      <!--[if mso]>
+      .email-container {
+        border-collapse: collapse !important;
+        mso-table-lspace: 0pt !important;
+        mso-table-rspace: 0pt !important;
+      }
+      
+      .cta-button {
+        mso-padding-alt: 0 !important;
+      }
+      <![endif]-->
+    </style>
+  </head>
+
+  <body role="document" aria-label="{{emailType}} Email">
+    <!-- Preview Text (Hidden) -->
+    <div style="display: none; font-size: 1px; color: #fefefe; line-height: 1px; font-family: {{theme.fontFamily}}; max-height: 0px; max-width: 0px; opacity: 0; overflow: hidden;">
+      {{previewText}}
+    </div>
+
+    <div class="email-wrapper" role="main">
+      <div class="email-container" role="region" aria-labelledby="email-subject">
+        
+        <!-- Company Branding -->
+        {{#if branding.logoUrl}}
+        <div class="logo-container" role="banner">
+          <img 
+            src="{{branding.logoUrl}}" 
+            alt="{{branding.companyName}} Logo" 
+            class="logo"
+            {{#if branding.logoWidth}}width="{{branding.logoWidth}}"{{/if}}
+            {{#if branding.logoHeight}}height="{{branding.logoHeight}}"{{/if}}
+          />
+        </div>
+        {{/if}}
+
+        <!-- Email Header -->
+        <h1 id="email-subject" class="email-header">{{content.title}}</h1>
+        
+        {{#if content.subtitle}}
+        <h2 class="email-subheader">{{content.subtitle}}</h2>
+        {{/if}}
+
+        <!-- Personalized Greeting -->
+        {{#if recipient.name}}
+        <div class="email-body">
+          {{i18n.greeting}} {{recipient.name}},
+        </div>
+        {{/if}}
+
+        <!-- Main Content -->
+        <div class="email-body">
+          {{content.message}}
+        </div>
+
+        <!-- Alert/Warning Section -->
+        {{#if alert}}
+        <div class="alert alert-{{alert.type}}" role="alert" aria-live="polite">
+          <strong>{{alert.title}}</strong>
+          {{#if alert.message}}
+          <br>{{alert.message}}
+          {{/if}}
+        </div>
+        {{/if}}
+
+        <!-- Verification Section -->
+        {{#if verification}}
+        <div class="verification-section" role="region" aria-labelledby="verification-header">
+          <h3 id="verification-header" style="margin: 0 0 15px 0; font-size: 18px; color: {{theme.headingColor}};">
+            {{verification.title}}
+          </h3>
+          
+          {{#if verification.code}}
+          <div 
+            class="verification-code" 
+            role="text" 
+            aria-label="{{i18n.verificationCodeLabel}}: {{verification.code}}"
+            tabindex="0"
+          >
+            {{verification.code}}
+          </div>
+          {{/if}}
+          
+          {{#if verification.instructions}}
+          <div class="verification-instructions">
+            {{verification.instructions}}
+          </div>
+          {{/if}}
+          
+          {{#if verification.expiryTime}}
+          <div class="verification-instructions">
+            {{i18n.expiresIn}} {{verification.expiryTime}}
+          </div>
+          {{/if}}
+        </div>
+        {{/if}}
+
+        <!-- Call-to-Action Buttons -->
+        {{#if cta}}
+        <div class="cta-container">
+          {{#each cta}}
+          <a 
+            href="{{this.url}}" 
+            class="cta-button {{#if this.secondary}}cta-button-secondary{{/if}}"
+            role="button"
+            aria-label="{{this.ariaLabel}}"
+            {{#if this.target}}target="{{this.target}}"{{/if}}
+            {{#if this.trackingParams}}onclick="{{this.trackingParams}}"{{/if}}
+          >
+            {{this.text}}
+          </a>
+          {{#unless @last}}<br><br>{{/unless}}
+          {{/each}}
+        </div>
+        {{/if}}
+
+        <!-- Additional Content Sections -->
+        {{#if sections}}
+        {{#each sections}}
+        <div class="email-body" style="margin-top: 40px;">
+          {{#if this.title}}
+          <h3 style="color: {{../theme.headingColor}}; margin-bottom: 15px;">{{this.title}}</h3>
+          {{/if}}
+          <div>{{this.content}}</div>
+        </div>
+        {{/each}}
+        {{/if}}
+
+        <!-- Security Notice -->
+        {{#if security.showNotice}}
+        <div class="alert alert-info" role="region" aria-label="{{i18n.securityNotice}}">
+          <strong>{{i18n.securityNotice}}</strong><br>
+          {{security.message}}
+          {{#if security.reportLink}}
+          <br><a href="{{security.reportLink}}" class="footer-link">{{i18n.reportSuspiciousActivity}}</a>
+          {{/if}}
+        </div>
+        {{/if}}
+
+        <!-- Footer -->
+        <div class="footer" role="contentinfo">
+          <!-- Social Media Links -->
+          {{#if social.enabled}}
+          <div class="social-icons">
+            {{#each social.platforms}}
+            <a href="{{this.url}}" class="social-icon" aria-label="{{this.name}}">
+              <img src="{{this.iconUrl}}" alt="{{this.name}}" />
+            </a>
+            {{/each}}
+          </div>
+          {{/if}}
+
+          <!-- Footer Links -->
+          {{#if footer.links}}
+          <div class="footer-links">
+            {{#each footer.links}}
+            <a href="{{this.url}}" class="footer-link" {{#if this.target}}target="{{this.target}}"{{/if}}>
+              {{this.text}}
+            </a>
+            {{/each}}
+          </div>
+          {{/if}}
+
+          <!-- Company Information -->
+          <div class="footer-content">
+            {{#if footer.companyInfo}}
+            <p>{{footer.companyInfo}}</p>
+            {{/if}}
+            
+            {{#if branding.address}}
+            <p>{{branding.address}}</p>
+            {{/if}}
+            
+            {{#if footer.contactInfo}}
+            <p>{{footer.contactInfo}}</p>
+            {{/if}}
+          </div>
+
+          <!-- Unsubscribe & Legal -->
+          <div class="footer-legal">
+            {{#if unsubscribe.enabled}}
+            <p>
+              {{i18n.unsubscribeText}} 
+              <a href="{{unsubscribe.url}}" class="footer-link">{{i18n.unsubscribeLink}}</a>
+              {{#if unsubscribe.instantUrl}}
+              | <a href="{{unsubscribe.instantUrl}}" class="footer-link">{{i18n.unsubscribeInstant}}</a>
+              {{/if}}
+            </p>
+            {{/if}}
+            
+            {{#if footer.legal}}
+            <p>{{footer.legal}}</p>
+            {{/if}}
+            
+            {{#if footer.copyright}}
+            <p>&copy; {{currentYear}} {{footer.copyright}}</p>
+            {{/if}}
+          </div>
+        </div>
+
+        <!-- Tracking Pixels & Analytics -->
+        {{#if tracking.enabled}}
+        {{#each tracking.pixels}}
+        <img 
+          src="{{this.url}}" 
+          alt="" 
+          width="1" 
+          height="1" 
+          style="display:none;" 
+          aria-hidden="true"
+        />
+        {{/each}}
+        {{/if}}
+      </div>
+    </div>
+
+    <!-- Email Client Specific Fixes -->
+    <!--[if mso]>
+    <style>
+      .email-container { width: 600px !important; }
+      .cta-button { 
+        padding: 0 !important; 
+        mso-padding-alt: 12px 24px !important; 
+      }
+    </style>
+    <![endif]-->
+  </body>
+</html>

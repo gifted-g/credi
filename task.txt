@@ -1,0 +1,444 @@
+Good — now we’re going full execution mode.
+
+I’ll do 2 things for you:
+
+1. 📅 Convert **Week 1 + Week 2 into DAILY tasks (April 14 → April 27)**
+2. 🧭 Give you a **codebase alignment checklist for Week 1 (what to fix immediately in your current repo)**
+
+---
+
+# 🚀 AGENT360 DAILY EXECUTION PLAN (WEEK 1 + WEEK 2)
+
+## 📆 PHASE: APR 14 → APR 27 (14 DAYS)
+
+You are building like a fintech backend engineer — not feature-by-feature, but **system layer by layer**.
+
+---
+
+# 🧠 WEEK 1 — CORE FINANCIAL ENGINE (APR 14–20)
+
+## 🎯 Goal:
+
+Build the **ledger + transaction brain of the system**
+
+---
+
+## 📅 DAY 1 (APR 14) — SYSTEM AUDIT + ARCHITECTURE CLEANUP
+
+### Tasks:
+
+* Clone + run project locally
+* Identify current structure:
+
+  * auth
+  * transactions
+  * agents
+  * customers
+* Draw quick mental map
+* Create `/core` folder structure:
+
+  ```
+  /ledger
+  /transactions
+  /audit
+  /security
+  ```
+
+### Output:
+
+✔ Running system
+✔ Architecture map
+✔ Clean folder plan
+
+---
+
+## 📅 DAY 2 — DATABASE SCHEMA DESIGN (CRITICAL)
+
+### Tasks:
+
+Design tables:
+
+* users
+* agents
+* customers
+* accounts
+* transactions
+* ledger_entries
+* audit_logs
+* tenants
+
+### Rules:
+
+* ledger is IMMUTABLE
+* transactions reference ledger
+
+### Output:
+
+✔ DB schema (SQL or ORM models)
+
+---
+
+## 📅 DAY 3 — LEDGER SYSTEM v1 (CORE FINANCE ENGINE)
+
+### Tasks:
+
+Build:
+
+* `createLedgerEntry()`
+* `creditAccount()`
+* `debitAccount()`
+* immutable enforcement
+
+### Rules:
+
+* NO UPDATE on ledger entries
+* only append
+
+### Output:
+
+✔ Ledger engine working
+
+---
+
+## 📅 DAY 4 — TRANSACTION ENGINE v1
+
+### Tasks:
+
+* `createTransaction()`
+* validate transaction
+* call ledger automatically
+* link transaction ↔ ledger
+
+### Output:
+
+✔ Transaction → Ledger integration working
+
+---
+
+## 📅 DAY 5 — AUTH STANDARDIZATION
+
+### Tasks:
+
+* unify JWT system
+* role-based access:
+
+  * admin
+  * agent
+  * customer
+* fix middleware consistency
+
+### Output:
+
+✔ Secure auth system
+
+---
+
+## 📅 DAY 6 — TENANCY SYSTEM (MULTI-TENANT CORE)
+
+### Tasks:
+
+* implement tenant resolution middleware
+* enforce tenant isolation
+* attach tenantId to every request
+
+### Output:
+
+✔ Multi-tenant isolation working
+
+---
+
+## 📅 DAY 7 — WEEK 1 INTEGRATION + TEST
+
+### Tasks:
+
+* test full flow:
+
+  ```
+  user → transaction → ledger → db
+  ```
+* fix bugs
+* validate integrity rules
+
+### Output:
+
+✔ Stable financial core system
+
+---
+
+# ⚙️ WEEK 2 — AGENT + ADMIN SYSTEM (APR 21–27)
+
+## 🎯 Goal:
+
+Build operational control layer (agents, cash, reconciliation, admin metrics)
+
+---
+
+## 📅 DAY 8 — AGENT MANAGEMENT MODULE
+
+### Tasks:
+
+* create agent model endpoints:
+
+  * add agent (multi-step backend support)
+  * view agents
+  * activate/deactivate/delete
+* add tenant filtering
+
+### Output:
+
+✔ Agent CRUD system
+
+---
+
+## 📅 DAY 9 — CASH SYSTEM (PUMP IN / PUMP OUT)
+
+### Tasks:
+
+* implement:
+
+  * pumpIn()
+  * pumpOut()
+* classify:
+
+  * green = pump in
+  * red = pump out
+* make records immutable
+
+### Output:
+
+✔ Cash flow system
+
+---
+
+## 📅 DAY 10 — CASH RECONCILIATION ENGINE
+
+### Tasks:
+
+* agent submits reconciliation
+* system calculates:
+
+  * surplus
+  * deficit
+* admin approval flow
+
+### Output:
+
+✔ Reconciliation system working
+
+---
+
+## 📅 DAY 11 — ADMIN DASHBOARD METRICS v1
+
+### Tasks:
+
+Build aggregations:
+
+* total deposits
+* total withdrawals
+* active agents
+* cash at hand
+* pending reconciliations
+
+### Output:
+
+✔ Admin metrics API
+
+---
+
+## 📅 DAY 12 — AUDIT LOGGING SYSTEM
+
+### Tasks:
+
+Log EVERY action:
+
+* transaction
+* agent changes
+* admin actions
+
+Structure:
+
+```js
+{
+ userId,
+ action,
+ module,
+ before,
+ after,
+ timestamp
+}
+```
+
+### Output:
+
+✔ Audit system active
+
+---
+
+## 📅 DAY 13 — INTEGRATION TEST (WEEK 2 CORE)
+
+### Tasks:
+
+Test full flow:
+
+* agent created
+* cash pumped
+* reconciliation submitted
+* admin views metrics
+
+Fix broken flows.
+
+### Output:
+
+✔ Agent system stable
+
+---
+
+## 📅 DAY 14 — BUFFER + REFACTOR DAY
+
+### Tasks:
+
+* refactor messy services
+* fix naming consistency
+* optimize DB queries
+* prepare Week 3 transition
+
+### Output:
+
+✔ Clean production-ready Week 1–2 system
+
+---
+
+# 🧭 WEEK 1 ALIGNMENT WITH YOUR CURRENT CODEBASE
+
+Now important part 👇
+
+## 🔍 WHAT YOUR CURRENT SYSTEM MOST LIKELY LOOKS LIKE:
+
+From your earlier APIs:
+
+* auth exists ✔
+* transactions exist ✔
+* customers exist ✔
+* agents partially exist ⚠
+* backoffice exists ⚠
+* ledger system likely missing ❌
+
+---
+
+# 🚨 GAP ANALYSIS (CRITICAL)
+
+## ❌ 1. NO TRUE LEDGER SYSTEM
+
+Problem:
+
+* transactions likely update balance directly
+
+Fix:
+
+* introduce ledger_entries table
+* make ledger source of truth
+
+---
+
+## ❌ 2. NO FINANCIAL IMMUTABILITY LAYER
+
+Problem:
+
+* records can be edited or overwritten
+
+Fix:
+
+* enforce:
+
+  * no UPDATE on financial records
+  * only INSERT
+
+---
+
+## ❌ 3. NO TENANCY ENFORCEMENT
+
+Problem:
+
+* data may mix across agents/tenants
+
+Fix:
+
+* middleware must inject tenantId everywhere
+
+---
+
+## ❌ 4. AGENT SYSTEM IS INCOMPLETE
+
+Problem:
+
+* missing:
+
+  * reconciliation
+  * pump in/out
+  * cash lifecycle
+
+Fix:
+
+* implement Week 2 fully
+
+---
+
+## ❌ 5. NO AUDIT SYSTEM
+
+Problem:
+
+* no traceability
+
+Fix:
+
+* every write action logs into audit_logs
+
+---
+
+# 🧭 FINAL ALIGNMENT STRATEGY
+
+You should restructure your thinking like this:
+
+## BEFORE:
+
+> “I have APIs to build”
+
+## NOW:
+
+> “I am building a financial ledger system with APIs on top”
+
+---
+
+# 🚀 WHAT YOU SHOULD DO NEXT (IMPORTANT)
+
+I strongly recommend this order:
+
+### 🔥 STEP 1 (TODAY)
+
+* Do Day 1 + Day 2 immediately
+* Draw architecture + DB schema
+
+### 🔥 STEP 2
+
+I help you build:
+
+* 🧱 Ledger system code (production-grade Node.js)
+* 🧾 Database schema (SQL + ERD)
+* ⚙️ Transaction engine integration
+
+---
+
+# 👉 If you want next step, tell me:
+
+### ✔ “build ledger system code”
+
+or
+
+### ✔ “design database schema for Agent360”
+
+or
+
+### ✔ “review my current repo structure”
+
+We’ll execute this like a real fintech backend build.
+models/Agent.js models/Backoffice.js models/company.js models/Customer.js models/CustomerAccount.js models/GLAccount.js models/Journal.js models/LedgerEntery.js models/OTP.js models/PhoneOtp.js models/Pump.js models/SupportChatSession.js models/Tenant.js models/Transaction.js models/user.js

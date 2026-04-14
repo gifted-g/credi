@@ -1,0 +1,1673 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Agent360 Authentication API",
+    "description": "Complete API endpoints for agent registration, authentication, profile management, and backoffice company/superadmin operations",
+    "version": "2.0.0",
+    "contact": {
+      "name": "Agent360 Support",
+      "url": "https://agent360.onrender.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3091/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://agent360.onrender.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/backoffice/auth/register": {
+      "post": {
+        "tags": [
+          "Backoffice Authentication"
+        ],
+        "summary": "Register a new company and superadmin",
+        "description": "Creates a new company account with superadmin user and sends verification email",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyRegistration"
+              },
+              "examples": {
+                "example1": {
+                  "value": {
+                    "companyName": "CredioMeter Ltd",
+                    "firstName": "Rasheed",
+                    "lastName": "Raji",
+                    "companyContactEmail": "technical@crediometer.com",
+                    "phoneNumber": "+2348012345678",
+                    "address": {
+                      "street": "12, Victoria Island, Lagos",
+                      "country": "Nigeria",
+                      "state": "Lagos",
+                      "city": "Lagos",
+                      "zipCode": "305010"
+                    },
+                    "superAdminDetails": {
+                      "firstName": "Rasheed",
+                      "lastName": "Raji",
+                      "email": "rasheed@crediometer.com",
+                      "password": "SecurePass123!",
+                      "phoneNumber": "+2348012345678",
+                      "address": "12, Victoria Island, Lagos",
+                      "country": "Nigeria",
+                      "state": "Lagos",
+                      "city": "Lagos"
+                    },
+                    "registrationNumber": "RC1234567",
+                    "taxId": "TIN123456",
+                    "industry": "Fintech",
+                    "website": "https://crediometer.com",
+                    "kycDocuments": [
+                      {
+                        "type": "CAC Certificate",
+                        "url": "https://s3.aws.com/kyc/cac123.pdf"
+                      },
+                      {
+                        "type": "Tax Identification",
+                        "url": "https://s3.aws.com/kyc/tin123.pdf"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Company and SuperAdmin registered successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                },
+                "example": {
+                  "data": {
+                    "company": {
+                      "name": "CredioMeter Ltd",
+                      "registrationNumber": "rc1234567",
+                      "companyContactEmail": "technical@crediometer.com",
+                      "phone": "+2348012345678",
+                      "address": {
+                        "street": "12, Victoria Island, Lagos",
+                        "city": "Lagos",
+                        "state": "Lagos",
+                        "country": "Nigeria",
+                        "zipCode": "305010"
+                      },
+                      "taxId": "tin123456",
+                      "isActive": true,
+                      "_id": "68d97bf6cb089767bd2dbc14",
+                      "withdrawalAccount": [],
+                      "createdAt": "2025-09-28T18:18:30.584Z",
+                      "updatedAt": "2025-09-28T18:18:30.584Z",
+                      "__v": 0
+                    },
+                    "superAdmin": {
+                      "company": "68d97bf6cb089767bd2dbc14",
+                      "email": "rasheed@crediometer.com",
+                      "phoneNumber": "+2348012345678",
+                      "password": "$2b$12$dU/KSSsXjs5YkGCKgBuWAev7CxP7BFI.avxMhGWYxajdQJPl8afhO",
+                      "firstName": "Rasheed",
+                      "lastName": "Raji",
+                      "agentCode": "ADM-10614",
+                      "role": "SUPERADMIN",
+                      "rights": [
+                        "VIEW_USERS",
+                        "CREATE_USER",
+                        "EDIT_USER",
+                        "SUSPEND_USER",
+                        "ASSIGN_ROLE",
+                        "VIEW_ACCOUNTS",
+                        "CREATE_ACCOUNT",
+                        "CREDIT_ACCOUNT",
+                        "DEBIT_ACCOUNT",
+                        "CLOSE_ACCOUNT",
+                        "VIEW_TRANSACTIONS",
+                        "INITIATE_DEPOSIT",
+                        "INITIATE_WITHDRAWAL",
+                        "AUTHORIZE_TRANSACTIONS",
+                        "REVERSE_TRANSACTION",
+                        "VIEW_GROUPS",
+                        "CREATE_GROUP",
+                        "MANAGE_GROUP_CONTRIBUTIONS",
+                        "APPROVE_GROUP_WITHDRAWALS",
+                        "VIEW_LEDGER",
+                        "POST_JOURNAL_ENTRY",
+                        "GENERATE_FINANCIAL_REPORTS",
+                        "RECONCILE_ACCOUNTS",
+                        "VIEW_KYC",
+                        "APPROVE_KYC",
+                        "VIEW_AUDIT_LOGS",
+                        "VIEW_SETTINGS",
+                        "UPDATE_SETTINGS",
+                        "MANAGE_API_KEYS",
+                        "VIEW_BILLING",
+                        "MANAGE_BILLING",
+                        "VIEW_TICKETS",
+                        "RESOLVE_TICKETS"
+                      ],
+                      "kyc": {
+                        "verified": false
+                      },
+                      "loginAttempts": 0,
+                      "emailVerified": false,
+                      "twoFA": {
+                        "enabled": false
+                      },
+                      "status": "PENDING",
+                      "isDeleted": false,
+                      "_id": "68d97bf6cb089767bd2dbc16",
+                      "createdAt": "2025-09-28T18:18:30.618Z",
+                      "updatedAt": "2025-09-28T18:18:30.964Z",
+                      "__v": 0,
+                      "verificationToken": "a6034afaf1fb729355c393d40e622780bd10bf9afc14ac8fd2cccbd96cce6c1b"
+                    }
+                  },
+                  "message": "Company and SuperAdmin registered successfully",
+                  "status": 201
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/backoffice/auth/login": {
+      "post": {
+        "tags": [
+          "Backoffice Authentication"
+        ],
+        "summary": "SuperAdmin login",
+        "description": "Authenticate a superadmin with email, password, and user code",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password",
+                  "userCode"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "SuperAdmin's email address",
+                    "example": "rasheed@crediometer.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "description": "SuperAdmin's password",
+                    "example": "SecurePass123!"
+                  },
+                  "userCode": {
+                    "type": "string",
+                    "description": "SuperAdmin's unique user code",
+                    "example": "ADM-75710"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                },
+                "example": {
+                  "data": {
+                    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                    "expiresIn": 10,
+                    "beUser": {
+                      "kyc": {
+                        "verified": false
+                      },
+                      "twoFA": {
+                        "enabled": false
+                      },
+                      "_id": "68d9684b370bf6a29cb3bd51",
+                      "company": "68d9684b370bf6a29cb3bd4f",
+                      "email": "rasheed@crediometer.com",
+                      "phoneNumber": "+2348012345678",
+                      "password": "$2b$12$Wr9HckEAVzGeYDKh2L5x0OlgGG5f57MQOkp.vBDTJf7a.NKM7ompK",
+                      "firstName": "Rasheed",
+                      "lastName": "Raji",
+                      "agentCode": "ADM-75710",
+                      "role": "SUPERADMIN",
+                      "rights": [],
+                      "loginAttempts": 0,
+                      "emailVerified": false,
+                      "status": "PENDING",
+                      "isDeleted": false,
+                      "createdAt": "2025-09-28T16:54:35.712Z",
+                      "updatedAt": "2025-09-28T16:54:36.102Z",
+                      "__v": 0,
+                      "verificationToken": "35ccaad45caf26f7b8ab417e677c88c3272f0454d48cb31008167406147678d8"
+                    }
+                  },
+                  "message": "Login successful",
+                  "status": 200
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid credentials or validation errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/backoffice/auth/verify-company-superadmin": {
+      "post": {
+        "tags": [
+          "Backoffice Authentication"
+        ],
+        "summary": "Verify company and superadmin email",
+        "description": "Verify company registration and superadmin email using OTP and verification token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "verificationUrl",
+                  "otp"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "SuperAdmin's email address",
+                    "example": "rasheed@crediometer.com"
+                  },
+                  "verificationUrl": {
+                    "type": "string",
+                    "description": "Verification token from registration email",
+                    "example": "a6034afaf1fb729355c393d40e622780bd10bf9afc14ac8fd2cccbd96cce6c1b"
+                  },
+                  "otp": {
+                    "type": "string",
+                    "description": "One-time password sent to email",
+                    "example": "889606"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email verified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                },
+                "example": {
+                  "data": {
+                    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                    "user": {
+                      "kyc": {
+                        "verified": false
+                      },
+                      "twoFA": {
+                        "enabled": false
+                      },
+                      "_id": "68d9a74443d665f45dc0c222",
+                      "company": "68d9a74443d665f45dc0c220",
+                      "email": "rasheed@crediometer.com",
+                      "phoneNumber": "+2348012345678",
+                      "password": "$2b$12$d.pWeqcWvmOCVXd7f9xboOILKds7XGEaFFIVukzOIUExNT9NVnYJW",
+                      "firstName": "Rasheed",
+                      "lastName": "Raji",
+                      "agentCode": "ADM-96137",
+                      "role": "SUPERADMIN",
+                      "rights": [
+                        "VIEW_USERS",
+                        "CREATE_USER",
+                        "EDIT_USER",
+                        "SUSPEND_USER",
+                        "ASSIGN_ROLE",
+                        "VIEW_ACCOUNTS",
+                        "CREATE_ACCOUNT",
+                        "CREDIT_ACCOUNT",
+                        "DEBIT_ACCOUNT",
+                        "CLOSE_ACCOUNT",
+                        "VIEW_TRANSACTIONS",
+                        "INITIATE_DEPOSIT",
+                        "INITIATE_WITHDRAWAL",
+                        "AUTHORIZE_TRANSACTIONS",
+                        "REVERSE_TRANSACTION",
+                        "VIEW_GROUPS",
+                        "CREATE_GROUP",
+                        "MANAGE_GROUP_CONTRIBUTIONS",
+                        "APPROVE_GROUP_WITHDRAWALS",
+                        "VIEW_LEDGER",
+                        "POST_JOURNAL_ENTRY",
+                        "GENERATE_FINANCIAL_REPORTS",
+                        "RECONCILE_ACCOUNTS",
+                        "VIEW_KYC",
+                        "APPROVE_KYC",
+                        "VIEW_AUDIT_LOGS",
+                        "VIEW_SETTINGS",
+                        "UPDATE_SETTINGS",
+                        "MANAGE_API_KEYS",
+                        "VIEW_BILLING",
+                        "MANAGE_BILLING",
+                        "VIEW_ADMIN_PORTAL",
+                        "VIEW_CUSTOMER_PORTAL",
+                        "VIEW_TICKETS",
+                        "RESOLVE_TICKETS"
+                      ],
+                      "loginAttempts": 0,
+                      "emailVerified": true,
+                      "status": "ACTIVE",
+                      "isDeleted": false,
+                      "createdAt": "2025-09-28T21:23:16.140Z",
+                      "updatedAt": "2025-09-28T21:23:49.321Z",
+                      "__v": 0,
+                      "verificationToken": "1b0707aab2cf887a558b23b96031e89c94312e11e5b82a1acbdcf8e6eb124597",
+                      "verifiedAt": "2025-09-28T21:23:49.321Z"
+                    }
+                  },
+                  "message": "Email verified successfully",
+                  "status": 200
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid OTP, email, or verification token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-auth/register": {
+      "post": {
+        "tags": [
+          "Agent Authentication"
+        ],
+        "summary": "Register a new agent",
+        "description": "Creates a new agent account with email verification",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "firstName",
+                  "lastName"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Valid email address for the agent",
+                    "example": "john.doe@example.com"
+                  },
+                  "firstName": {
+                    "type": "string",
+                    "description": "Agent's first name",
+                    "example": "John"
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "description": "Agent's last name",
+                    "example": "Doe"
+                  },
+                  "agentCode": {
+                    "type": "string",
+                    "description": "Optional agent code (commented out in validation)",
+                    "example": "AGT001"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registration successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                },
+                "example": {
+                  "data": {
+                    "id": "agent123",
+                    "email": "john.doe@example.com",
+                    "firstName": "John",
+                    "lastName": "Doe",
+                    "status": "pending_verification"
+                  },
+                  "message": "Agent registered successfully. Please check your email for verification.",
+                  "status": 200
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "data": null,
+                  "message": "Valid email is required",
+                  "status": 400
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-auth/login": {
+      "post": {
+        "tags": [
+          "Agent Authentication"
+        ],
+        "summary": "Agent login",
+        "description": "Authenticate an agent with email, password, and agent code",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password",
+                  "agentCode"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Agent's email address",
+                    "example": "john.doe@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 6,
+                    "description": "Agent's password (minimum 6 characters)",
+                    "example": "SecurePass123!"
+                  },
+                  "agentCode": {
+                    "type": "string",
+                    "description": "Agent's unique code",
+                    "example": "AGT001"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                },
+                "example": {
+                  "data": {
+                    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                    "agent": {
+                      "id": "agent123",
+                      "email": "john.doe@example.com",
+                      "firstName": "John",
+                      "lastName": "Doe",
+                      "agentCode": "AGT001"
+                    }
+                  },
+                  "message": "Login successful",
+                  "status": 200
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid credentials or validation errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-auth/verify-email": {
+      "patch": {
+        "tags": [
+          "Agent Authentication"
+        ],
+        "summary": "Verify agent email",
+        "description": "Verify agent's email address using OTP",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "otp",
+                  "email"
+                ],
+                "properties": {
+                  "otp": {
+                    "type": "string",
+                    "description": "One-time password sent to email",
+                    "example": "123456"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Email address to verify",
+                    "example": "john.doe@example.com"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email verified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid OTP or email",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-auth/set-password": {
+      "post": {
+        "tags": [
+          "Agent Authentication"
+        ],
+        "summary": "Set initial password",
+        "description": "Set password for newly registered agent (requires temporary authentication)",
+        "security": [
+          {
+            "TempAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "password",
+                  "confirmPassword"
+                ],
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 6,
+                    "description": "Password requirements:\n- At least 6 characters long\n- Contains at least one lowercase letter\n- Contains at least one uppercase letter\n- Contains at least one number\n- Contains at least one special character (!@#$%^&*(),.?\":{}|<>)",
+                    "example": "NewPass123!"
+                  },
+                  "confirmPassword": {
+                    "type": "string",
+                    "format": "password",
+                    "description": "Password confirmation (must match password)",
+                    "example": "NewPass123!"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password set successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation errors or password mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid temporary token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-auth/change-password": {
+      "post": {
+        "tags": [
+          "Agent Authentication"
+        ],
+        "summary": "Change existing password",
+        "description": "Change password for authenticated agent",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "currentPassword",
+                  "password",
+                  "confirmPassword"
+                ],
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "format": "password",
+                    "description": "Current password for verification",
+                    "example": "OldPass123!"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 6,
+                    "description": "New password (same requirements as set-password)",
+                    "example": "NewPass456!"
+                  },
+                  "confirmPassword": {
+                    "type": "string",
+                    "format": "password",
+                    "description": "New password confirmation",
+                    "example": "NewPass456!"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password changed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation errors or incorrect current password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-auth/verify-kyc": {
+      "post": {
+        "tags": [
+          "Agent Authentication"
+        ],
+        "summary": "Verify KYC information",
+        "description": "Submit KYC documents for agent verification",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "bvn",
+                  "addressDoc"
+                ],
+                "properties": {
+                  "bvn": {
+                    "type": "string",
+                    "description": "Bank Verification Number",
+                    "example": "12345678901"
+                  },
+                  "addressDoc": {
+                    "type": "string",
+                    "description": "Address document reference or data",
+                    "example": "utility_bill_ref_123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "KYC verification submitted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - missing required KYC information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-auth/get-profile": {
+      "get": {
+        "tags": [
+          "Agent Authentication"
+        ],
+        "summary": "Get agent profile",
+        "description": "Retrieve the authenticated agent's profile information",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agent profile retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/AgentProfile"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "agent123",
+                    "email": "john.doe@example.com",
+                    "firstName": "John",
+                    "lastName": "Doe",
+                    "agentCode": "AGT001",
+                    "emailVerified": true,
+                    "kycStatus": "pending",
+                    "createdAt": "2024-01-15T10:30:00Z",
+                    "updatedAt": "2024-01-15T10:30:00Z"
+                  },
+                  "message": "Profile retrieved successfully",
+                  "status": 200
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agent not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customers": {
+      "get": {
+        "tags": ["Customers (tenant-scoped)"],
+        "summary": "List customers",
+        "description": "Lists customers for the authenticated agent within the JWT tenant (`company`). Requires access token that includes `company` (re-login after backend upgrade if missing).",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100 } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Paginated customers", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } },
+          "401": { "description": "Unauthorized", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+          "403": { "description": "Missing tenant (`company`) on token", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      },
+      "post": {
+        "tags": ["Customers (tenant-scoped)"],
+        "summary": "Create customer",
+        "description": "Creates a customer under the JWT tenant. **Phone number is unique per tenant** (normalized: spaces stripped). Email may repeat across tenants.",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CustomerCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } },
+          "409": { "description": "Phone already used for this tenant", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+          "403": { "description": "Missing tenant on token", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/customers/bulk": {
+      "post": {
+        "tags": ["Customers (tenant-scoped)"],
+        "summary": "Bulk create customers",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "array", "items": { "$ref": "#/components/schemas/CustomerCreate" } }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } },
+          "409": { "description": "Duplicate phone in tenant", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/customers/bulk/update": {
+      "put": {
+        "tags": ["Customers (tenant-scoped)"],
+        "summary": "Bulk update customers",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["ids", "updateData"],
+                "properties": {
+                  "ids": { "type": "array", "items": { "type": "string" } },
+                  "updateData": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } } }
+      }
+    },
+    "/customers/bulk/delete": {
+      "delete": {
+        "tags": ["Customers (tenant-scoped)"],
+        "summary": "Bulk delete customers",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "required": ["ids"], "properties": { "ids": { "type": "array", "items": { "type": "string" } } } }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } } }
+      }
+    },
+    "/customers/lookup/by-phone": {
+      "get": {
+        "tags": ["Customers (tenant-scoped)"],
+        "summary": "Lookup customer by phone (tenant-wide)",
+        "description": "Finds a customer by normalized phone within the current tenant. Use before posting a transaction when the UI only has phone.",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "phoneNumber", "in": "query", "required": true, "schema": { "type": "string", "minLength": 5, "maxLength": 32 }, "example": "+2348012345678" }
+        ],
+        "responses": {
+          "200": { "description": "Found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } },
+          "404": { "description": "Not found for tenant", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/customers/check-phone": {
+      "get": {
+        "tags": ["Customers (tenant-scoped)"],
+        "summary": "Check phone availability for tenant",
+        "description": "Returns whether the phone is already taken under this tenant (`data.available`).",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "phoneNumber", "in": "query", "required": true, "schema": { "type": "string", "minLength": 5, "maxLength": 32 } }
+        ],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/customers/{id}": {
+      "get": {
+        "tags": ["Customers (tenant-scoped)"],
+        "summary": "Get customer by id",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } },
+          "404": { "description": "Not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      },
+      "put": {
+        "tags": ["Customers (tenant-scoped)"],
+        "summary": "Update customer",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CustomerCreate" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } },
+          "409": { "description": "Phone conflict", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["Customers (tenant-scoped)"],
+        "summary": "Delete customer",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } } }
+      }
+    },
+    "/transactions/bulk": {
+      "post": {
+        "tags": ["Transactions (tenant-scoped)"],
+        "summary": "Bulk create transactions (offline / catch-up)",
+        "description": "Use when connectivity is poor; rows are tagged with offline sync metadata.",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "array", "items": { "$ref": "#/components/schemas/TransactionCreate" } }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } } }
+      }
+    },
+    "/transactions": {
+      "post": {
+        "tags": ["Transactions (tenant-scoped)"],
+        "summary": "Create single transaction (online)",
+        "description": "Primary path when online; customer must belong to JWT tenant.",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TransactionCreate" } } }
+        },
+        "responses": { "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } } }
+      }
+    },
+    "/transactions/customer/{customerId}": {
+      "get": {
+        "tags": ["Transactions (tenant-scoped)"],
+        "summary": "List transactions for customer",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "customerId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } },
+          { "name": "type", "in": "query", "schema": { "type": "string", "enum": ["Deposit", "Withdrawal", "Advance"] } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } } }
+      }
+    },
+    "/transactions/customer/{customerId}/summary": {
+      "get": {
+        "tags": ["Transactions (tenant-scoped)"],
+        "summary": "Transaction summary for customer",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [{ "name": "customerId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } } }
+      }
+    },
+    "/transactions/{id}": {
+      "get": {
+        "tags": ["Transactions (tenant-scoped)"],
+        "summary": "Get transaction",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } } }
+      }
+    },
+    "/transactions/{id}/status": {
+      "patch": {
+        "tags": ["Transactions (tenant-scoped)"],
+        "summary": "Update transaction status",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["status"],
+                "properties": {
+                  "status": { "type": "string", "enum": ["Pending", "Completed", "Failed", "Reversed"] },
+                  "reason": { "type": "string", "maxLength": 200 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } } }
+      }
+    },
+    "/transactions/sync/offline": {
+      "post": {
+        "tags": ["Transactions (tenant-scoped)"],
+        "summary": "Mark offline batch synced or push residual rows",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "syncId": { "type": "string" },
+                  "transactions": { "type": "array", "items": { "type": "object" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT access token from agent/backoffice login. Customer and transaction routes require claim `company` (tenant ObjectId string)."
+      },
+      "TempAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Temporary JWT token for specific operations (e.g., after email verification)"
+      }
+    },
+    "schemas": {
+      "ApiResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Response data (can be null)"
+          },
+          "message": {
+            "type": "string",
+            "description": "Response message"
+          },
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code"
+          }
+        },
+        "example": {
+          "data": {},
+          "message": "Operation successful",
+          "status": 200
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "nullable": true,
+            "description": "Always null for error responses"
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message"
+          },
+          "status": {
+            "type": "integer",
+            "description": "HTTP error status code"
+          },
+          "error": {
+            "description": "Additional error details (present in development mode)"
+          }
+        },
+        "example": {
+          "data": null,
+          "message": "Validation failed",
+          "status": 400
+        }
+      },
+      "AgentProfile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique agent identifier"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Agent's email address"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Agent's first name"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Agent's last name"
+          },
+          "agentCode": {
+            "type": "string",
+            "description": "Agent's unique code"
+          },
+          "emailVerified": {
+            "type": "boolean",
+            "description": "Email verification status"
+          },
+          "kycStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "rejected"
+            ],
+            "description": "KYC verification status"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Account creation timestamp"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last update timestamp"
+          }
+        }
+      },
+      "CompanyRegistration": {
+        "type": "object",
+        "required": [
+          "companyName",
+          "firstName",
+          "lastName",
+          "companyContactEmail",
+          "phoneNumber",
+          "address",
+          "superAdminDetails",
+          "registrationNumber",
+          "taxId",
+          "industry"
+        ],
+        "properties": {
+          "companyName": {
+            "type": "string",
+            "description": "Legal name of the company",
+            "example": "CredioMeter Ltd"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Contact person's first name",
+            "example": "Rasheed"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Contact person's last name",
+            "example": "Raji"
+          },
+          "companyContactEmail": {
+            "type": "string",
+            "format": "email",
+            "description": "Company contact email",
+            "example": "technical@crediometer.com"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Company contact phone number",
+            "example": "+2348012345678"
+          },
+          "address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "superAdminDetails": {
+            "$ref": "#/components/schemas/SuperAdminDetails"
+          },
+          "registrationNumber": {
+            "type": "string",
+            "description": "Company registration number",
+            "example": "RC1234567"
+          },
+          "taxId": {
+            "type": "string",
+            "description": "Tax identification number",
+            "example": "TIN123456"
+          },
+          "industry": {
+            "type": "string",
+            "description": "Company industry",
+            "example": "Fintech"
+          },
+          "website": {
+            "type": "string",
+            "format": "uri",
+            "description": "Company website URL",
+            "example": "https://crediometer.com"
+          },
+          "kycDocuments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KYCDocument"
+            },
+            "description": "Array of KYC documents"
+          }
+        }
+      },
+      "Address": {
+        "type": "object",
+        "required": [
+          "street",
+          "country",
+          "state",
+          "city"
+        ],
+        "properties": {
+          "street": {
+            "type": "string",
+            "description": "Street address",
+            "example": "12, Victoria Island, Lagos"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country",
+            "example": "Nigeria"
+          },
+          "state": {
+            "type": "string",
+            "description": "State/Province",
+            "example": "Lagos"
+          },
+          "city": {
+            "type": "string",
+            "description": "City",
+            "example": "Lagos"
+          },
+          "zipCode": {
+            "type": "string",
+            "description": "Postal/ZIP code",
+            "example": "305010"
+          }
+        }
+      },
+      "SuperAdminDetails": {
+        "type": "object",
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "password",
+          "phoneNumber"
+        ],
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "SuperAdmin's first name",
+            "example": "Rasheed"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "SuperAdmin's last name",
+            "example": "Raji"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "SuperAdmin's email address",
+            "example": "rasheed@crediometer.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 6,
+            "description": "SuperAdmin's password",
+            "example": "SecurePass123!"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "SuperAdmin's phone number",
+            "example": "+2348012345678"
+          },
+          "address": {
+            "type": "string",
+            "description": "SuperAdmin's address",
+            "example": "12, Victoria Island, Lagos"
+          },
+          "country": {
+            "type": "string",
+            "description": "SuperAdmin's country",
+            "example": "Nigeria"
+          },
+          "state": {
+            "type": "string",
+            "description": "SuperAdmin's state",
+            "example": "Lagos"
+          },
+          "city": {
+            "type": "string",
+            "description": "SuperAdmin's city",
+            "example": "Lagos"
+          }
+        }
+      },
+      "KYCDocument": {
+        "type": "object",
+        "required": [
+          "type",
+          "url"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Type of KYC document",
+            "example": "CAC Certificate"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL to the KYC document",
+            "example": "https://s3.aws.com/kyc/cac123.pdf"
+          }
+        }
+      },
+      "SuperAdminProfile": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string",
+            "description": "Unique user identifier"
+          },
+          "company": {
+            "type": "string",
+            "description": "Company ID"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "User's email address"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "User's phone number"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "User's first name"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "User's last name"
+          },
+          "agentCode": {
+            "type": "string",
+            "description": "User's unique agent code"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "SUPERADMIN"
+            ],
+            "description": "User role"
+          },
+          "rights": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "User permissions and rights"
+          },
+          "kyc": {
+            "type": "object",
+            "properties": {
+              "verified": {
+                "type": "boolean",
+                "description": "KYC verification status"
+              }
+            }
+          },
+          "twoFA": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "description": "2FA enabled status"
+              }
+            }
+          },
+          "loginAttempts": {
+            "type": "integer",
+            "description": "Number of failed login attempts"
+          },
+          "emailVerified": {
+            "type": "boolean",
+            "description": "Email verification status"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ACTIVE",
+              "SUSPENDED"
+            ],
+            "description": "User account status"
+          },
+          "isDeleted": {
+            "type": "boolean",
+            "description": "Account deletion status"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Account creation timestamp"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last update timestamp"
+          },
+          "verificationToken": {
+            "type": "string",
+            "description": "Email verification token"
+          },
+          "verifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Email verification timestamp"
+          }
+        }
+      },
+      "CustomerCreate": {
+        "type": "object",
+        "required": ["customerName", "businessName", "location", "phoneNumber", "businessSize"],
+        "properties": {
+          "customerName": { "type": "string" },
+          "businessName": { "type": "string" },
+          "location": { "type": "string" },
+          "email": { "type": "string", "format": "email", "description": "Optional" },
+          "phoneNumber": { "type": "string", "description": "Unique per tenant after normalization (spaces removed)" },
+          "businessSize": { "type": "string", "enum": ["Small", "Medium", "Large", "Enterprise"] },
+          "locationContactPhone": { "type": "string" },
+          "locationContactEmail": { "type": "string", "format": "email" },
+          "primaryOwner": { "type": "string", "description": "Mongo ObjectId of User when linked" }
+        }
+      },
+      "TransactionCreate": {
+        "type": "object",
+        "required": ["customerId", "type", "amount"],
+        "properties": {
+          "customerId": { "type": "string", "description": "Mongo ObjectId; must belong to JWT tenant" },
+          "type": { "type": "string", "enum": ["Deposit", "Withdrawal", "Advance"] },
+          "amount": { "type": "number", "minimum": 0 },
+          "currency": { "type": "string", "minLength": 3, "maxLength": 3, "example": "NGN" }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Backoffice Authentication",
+      "description": "Operations related to company registration, superadmin authentication, and verification"
+    },
+    {
+      "name": "Agent Authentication",
+      "description": "Operations related to agent registration, authentication, and profile management"
+    },
+    {
+      "name": "Customers (tenant-scoped)",
+      "description": "Customer CRUD under the authenticated company/tenant. JWT must include `company`. Phone is unique per tenant."
+    },
+    {
+      "name": "Transactions (tenant-scoped)",
+      "description": "Transactions scoped by tenant via customer ownership. Prefer POST /transactions online; POST /transactions/bulk for offline catch-up."
+    }
+  ]
+}

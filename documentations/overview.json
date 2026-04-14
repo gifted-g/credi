@@ -1,0 +1,749 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Agent360 API",
+    "description": "Agent360 is a daily drift system with a mobile-first database approach that enables users to collect payments efficiently. This API provides comprehensive endpoints for payment collection, user management, and system monitoring.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Agent360 API Support",
+      "email": "api-support@agent360.com",
+      "url": "https://docs.agent360.com"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.agent360.com/v1",
+      "description": "Production server"
+    },
+    {
+      "url": "https://staging-api.agent360.com/v1",
+      "description": "Staging server"
+    },
+    {
+      "url": "https://dev-api.agent360.com/v1",
+      "description": "Development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Overview",
+      "description": "API overview and system information",
+      "externalDocs": {
+        "description": "Find out more",
+        "url": "https://docs.agent360.com/overview"
+      }
+    }
+  ],
+  "paths": {
+    "/api/introduction": {
+      "get": {
+        "tags": ["Overview"],
+        "summary": "API Introduction",
+        "description": "Provides comprehensive information about the Agent360 API, including key features, capabilities, and getting started guide.",
+        "operationId": "getApiIntroduction",
+        "responses": {
+          "200": {
+            "description": "API introduction information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiIntroductionResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/environments": {
+      "get": {
+        "tags": ["Overview"],
+        "summary": "Environment Information",
+        "description": "Lists all available environments with their configurations, rate limits, and access details.",
+        "operationId": "getEnvironments",
+        "responses": {
+          "200": {
+            "description": "Environment configuration details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/response-format": {
+      "get": {
+        "tags": ["Overview"],
+        "summary": "Standard Response Format",
+        "description": "Documentation of the standard response format used across all Agent360 API endpoints.",
+        "operationId": "getResponseFormat",
+        "responses": {
+          "200": {
+            "description": "Standard response format documentation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseFormatResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/error-handling": {
+      "get": {
+        "tags": ["Overview"],
+        "summary": "Error Handling Guide",
+        "description": "Comprehensive guide to error handling, error codes, and troubleshooting common issues.",
+        "operationId": "getErrorHandling",
+        "responses": {
+          "200": {
+            "description": "Error handling documentation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorHandlingResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/security-compliance": {
+      "get": {
+        "tags": ["Overview"],
+        "summary": "Security Compliance",
+        "description": "Details about security standards, compliance certifications, and authentication methods.",
+        "operationId": "getSecurityCompliance",
+        "responses": {
+          "200": {
+            "description": "Security compliance information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityComplianceResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/system/health": {
+      "get": {
+        "tags": ["Overview"],
+        "summary": "Health Check",
+        "description": "Returns the current health status of the Agent360 system including database connectivity, payment gateway status, and overall system performance metrics.",
+        "operationId": "getSystemHealth",
+        "responses": {
+          "200": {
+            "description": "System is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthCheckResponse"
+                },
+                "example": {
+                  "status": "healthy",
+                  "timestamp": "2025-07-25T10:30:00Z",
+                  "version": "1.0.0",
+                  "services": {
+                    "database": {
+                      "status": "operational",
+                      "responseTime": "12ms",
+                      "connections": {
+                        "active": 15,
+                        "max": 100
+                      }
+                    },
+                    "paymentGateway": {
+                      "status": "operational",
+                      "responseTime": "245ms",
+                      "uptime": "99.98%"
+                    },
+                    "mobileAPI": {
+                      "status": "operational",
+                      "responseTime": "8ms",
+                      "activeConnections": 1247
+                    }
+                  },
+                  "metrics": {
+                    "totalPaymentsProcessed": 15420,
+                    "dailyActiveUsers": 3250,
+                    "systemUptime": "99.99%"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "SERVICE_UNAVAILABLE",
+                    "message": "One or more critical services are currently unavailable",
+                    "details": "Payment gateway is experiencing connectivity issues",
+                    "timestamp": "2025-07-25T10:30:00Z",
+                    "requestId": "req_abc123def456"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StandardResponse": {
+        "type": "object",
+        "description": "Standard response format used across all Agent360 API endpoints",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates if the request was successful"
+          },
+          "data": {
+            "type": "object",
+            "description": "Response data payload"
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "string",
+                "format": "date-time",
+                "description": "ISO 8601 timestamp of the response"
+              },
+              "requestId": {
+                "type": "string",
+                "description": "Unique identifier for the request"
+              },
+              "version": {
+                "type": "string",
+                "description": "API version used"
+              }
+            }
+          }
+        },
+        "required": ["success", "data", "meta"]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error response format",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code identifier",
+                "enum": [
+                  "VALIDATION_ERROR",
+                  "AUTHENTICATION_FAILED",
+                  "AUTHORIZATION_DENIED",
+                  "RESOURCE_NOT_FOUND",
+                  "PAYMENT_FAILED",
+                  "RATE_LIMIT_EXCEEDED",
+                  "SERVICE_UNAVAILABLE",
+                  "INTERNAL_SERVER_ERROR"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "Human-readable error message"
+              },
+              "details": {
+                "type": "string",
+                "description": "Additional error details"
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time",
+                "description": "ISO 8601 timestamp when the error occurred"
+              },
+              "requestId": {
+                "type": "string",
+                "description": "Unique identifier for the failed request"
+              },
+              "field": {
+                "type": "string",
+                "description": "Field name for validation errors"
+              }
+            },
+            "required": ["code", "message", "timestamp", "requestId"]
+          }
+        },
+        "required": ["error"]
+      },
+      "HealthCheckResponse": {
+        "type": "object",
+        "description": "System health check response",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["healthy", "degraded", "unhealthy"],
+            "description": "Overall system health status"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp of the health check"
+          },
+          "version": {
+            "type": "string",
+            "description": "Current system version"
+          },
+          "services": {
+            "type": "object",
+            "description": "Status of individual services",
+            "properties": {
+              "database": {
+                "$ref": "#/components/schemas/ServiceStatus"
+              },
+              "paymentGateway": {
+                "$ref": "#/components/schemas/ServiceStatus"
+              },
+              "mobileAPI": {
+                "$ref": "#/components/schemas/ServiceStatus"
+              }
+            }
+          },
+          "metrics": {
+            "type": "object",
+            "description": "System performance metrics",
+            "properties": {
+              "totalPaymentsProcessed": {
+                "type": "integer",
+                "description": "Total number of payments processed today"
+              },
+              "dailyActiveUsers": {
+                "type": "integer",
+                "description": "Number of active users today"
+              },
+              "systemUptime": {
+                "type": "string",
+                "description": "System uptime percentage"
+              }
+            }
+          }
+        },
+        "required": ["status", "timestamp", "version", "services"]
+      },
+      "ServiceStatus": {
+        "type": "object",
+        "description": "Individual service status information",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["operational", "degraded", "down"],
+            "description": "Service operational status"
+          },
+          "responseTime": {
+            "type": "string",
+            "description": "Service response time"
+          },
+          "uptime": {
+            "type": "string",
+            "description": "Service uptime percentage"
+          },
+          "connections": {
+            "type": "object",
+            "properties": {
+              "active": {
+                "type": "integer",
+                "description": "Number of active connections"
+              },
+              "max": {
+                "type": "integer",
+                "description": "Maximum allowed connections"
+              }
+            }
+          },
+          "activeConnections": {
+            "type": "integer",
+            "description": "Number of active connections for API services"
+          }
+        },
+        "required": ["status", "responseTime"]
+      },
+      "ApiIntroductionResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "example": "Agent360 API"
+              },
+              "description": {
+                "type": "string",
+                "example": "Mobile-first daily drift payment collection system"
+              },
+              "version": {
+                "type": "string",
+                "example": "1.0.0"
+              },
+              "keyFeatures": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "gettingStarted": {
+                "type": "object",
+                "properties": {
+                  "authentication": {
+                    "type": "string"
+                  },
+                  "baseUrl": {
+                    "type": "string"
+                  },
+                  "quickStart": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        }
+      },
+      "EnvironmentsResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "environments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "baseUrl": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "rateLimit": {
+                      "type": "string"
+                    },
+                    "features": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        }
+      },
+      "ResponseFormatResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "standardFormat": {
+                "$ref": "#/components/schemas/StandardResponse"
+              },
+              "description": {
+                "type": "string"
+              },
+              "examples": {
+                "type": "object",
+                "properties": {
+                  "successResponse": {
+                    "type": "object"
+                  },
+                  "errorResponse": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        }
+      },
+      "ErrorHandlingResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "errorCodes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "httpStatus": {
+                      "type": "integer"
+                    },
+                    "commonCauses": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "troubleshooting": {
+                "type": "object",
+                "properties": {
+                  "generalTips": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "debugging": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        }
+      },
+      "SecurityComplianceResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "certifications": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "authentication": {
+                "type": "object",
+                "properties": {
+                  "methods": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "tokenExpiry": {
+                    "type": "string"
+                  },
+                  "refreshTokens": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "dataProtection": {
+                "type": "object",
+                "properties": {
+                  "encryption": {
+                    "type": "string"
+                  },
+                  "dataRetention": {
+                    "type": "string"
+                  },
+                  "compliance": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        }
+      },
+      "ResponseMeta": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token-based authentication"
+      },
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "API key authentication for service-to-service calls"
+      }
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    },
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "externalDocs": {
+    "description": "Agent360 API Documentation",
+    "url": "https://docs.agent360.com"
+  },
+  "x-tagGroups": [
+    {
+      "name": "OVERVIEW",
+      "tags": ["Overview"]
+    }
+  ],
+  "x-api-features": {
+    "apiIntroduction": {
+      "description": "Agent360 API is designed with a mobile-first approach, optimized for daily drift payment collection systems. The API follows RESTful principles and provides comprehensive endpoints for payment processing, user management, and real-time analytics.",
+      "keyFeatures": [
+        "Mobile-optimized endpoints with minimal payload sizes",
+        "Real-time payment processing and notifications",
+        "Daily drift tracking and analytics",
+        "Comprehensive error handling and validation",
+        "High availability with 99.9% uptime guarantee",
+        "Built-in security compliance (PCI DSS Level 1)"
+      ]
+    },
+    "environments": {
+      "description": "Agent360 provides three distinct environments for development, testing, and production deployments.",
+      "details": {
+        "production": {
+          "baseUrl": "https://api.agent360.com/v1",
+          "description": "Live production environment",
+          "rateLimit": "10000 requests per hour",
+          "monitoring": "24/7 monitoring with real-time alerts"
+        },
+        "staging": {
+          "baseUrl": "https://staging-api.agent360.com/v1",
+          "description": "Pre-production testing environment",
+          "rateLimit": "5000 requests per hour",
+          "dataRefresh": "Daily refresh from production (anonymized)"
+        },
+        "development": {
+          "baseUrl": "https://dev-api.agent360.com/v1",
+          "description": "Development and integration testing",
+          "rateLimit": "1000 requests per hour",
+          "sandbox": "Full sandbox environment with test data"
+        }
+      }
+    },
+    "standardResponseFormat": {
+      "description": "All Agent360 API responses follow a consistent structure to ensure predictable client integration.",
+      "format": "Every successful response includes 'success', 'data', and 'meta' fields. Error responses include detailed error information with codes, messages, and debugging context."
+    },
+    "errorHandling": {
+      "description": "Comprehensive error handling with specific error codes, human-readable messages, and additional context for debugging.",
+      "errorCodes": [
+        "VALIDATION_ERROR: Request validation failed",
+        "AUTHENTICATION_FAILED: Invalid or expired credentials",
+        "AUTHORIZATION_DENIED: Insufficient permissions",
+        "RESOURCE_NOT_FOUND: Requested resource not found",
+        "PAYMENT_FAILED: Payment processing error",
+        "RATE_LIMIT_EXCEEDED: API rate limit exceeded",
+        "SERVICE_UNAVAILABLE: Service temporarily unavailable",
+        "INTERNAL_SERVER_ERROR: Unexpected server error"
+      ]
+    },
+    "securityCompliance": {
+      "description": "Agent360 maintains the highest security standards for payment processing and user data protection.",
+      "compliance": [
+        "PCI DSS Level 1 certified",
+        "SOC 2 Type II compliant",
+        "GDPR compliant data handling",
+        "ISO 27001 certified infrastructure",
+        "End-to-end encryption for all payment data",
+        "Regular security audits and penetration testing"
+      ],
+      "authentication": "Supports both JWT token-based authentication for user sessions and API key authentication for service-to-service communication."
+    }
+  }
+}
