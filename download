@@ -1,0 +1,83 @@
+import apiClient from './client';
+import {
+  LoginRequest,
+  LoginResponse,
+  SignupRequest,
+  RefreshTokenRequest,
+  User,
+  AdminMetrics,
+  Agent,
+  CashPosition,
+  Transaction,
+  ReconciliationReport,
+  CustomerProfile,
+  CustomerTransaction,
+  PaginatedResponse,
+} from '@/lib/types';
+
+// Auth endpoints
+export const authAPI = {
+  login: (data: LoginRequest) => apiClient.post<LoginResponse>('/auth/login', data),
+  signup: (data: SignupRequest) => apiClient.post<LoginResponse>('/auth/signup', data),
+  refresh: (data: RefreshTokenRequest) => apiClient.post<LoginResponse>('/auth/refresh', data),
+  me: () => apiClient.get<User>('/auth/me'),
+  logout: () => apiClient.post('/auth/logout'),
+};
+
+// Admin endpoints
+export const adminAPI = {
+  getMetrics: () => apiClient.get<AdminMetrics>('/admin/metrics'),
+  getAgents: (page: number = 1, limit: number = 10) =>
+    apiClient.get<PaginatedResponse<Agent>>(`/admin/agents?page=${page}&limit=${limit}`),
+  getAgent: (id: string) => apiClient.get<Agent>(`/admin/agents/${id}`),
+  createAgent: (data: Partial<Agent>) => apiClient.post<Agent>('/admin/agents', data),
+  updateAgent: (id: string, data: Partial<Agent>) =>
+    apiClient.put<Agent>(`/admin/agents/${id}`, data),
+  deactivateAgent: (id: string) => apiClient.post(`/admin/agents/${id}/deactivate`),
+  getTransactions: (page: number = 1, limit: number = 20) =>
+    apiClient.get<PaginatedResponse<Transaction>>(`/admin/transactions?page=${page}&limit=${limit}`),
+  getReconciliations: (page: number = 1, limit: number = 10) =>
+    apiClient.get<PaginatedResponse<ReconciliationReport>>(
+      `/admin/reconciliations?page=${page}&limit=${limit}`
+    ),
+};
+
+// Agent endpoints
+export const agentAPI = {
+  getCashPosition: () => apiClient.get<CashPosition>('/agent/cash-position'),
+  getTransactions: (page: number = 1, limit: number = 20) =>
+    apiClient.get<PaginatedResponse<Transaction>>(`/agent/transactions?page=${page}&limit=${limit}`),
+  deposit: (amount: number, description: string) =>
+    apiClient.post<Transaction>('/agent/deposit', { amount, description }),
+  withdraw: (amount: number, description: string) =>
+    apiClient.post<Transaction>('/agent/withdraw', { amount, description }),
+  transfer: (toAgentId: string, amount: number, description: string) =>
+    apiClient.post<Transaction>('/agent/transfer', { toAgentId, amount, description }),
+  getReconciliationReport: (period: string) =>
+    apiClient.get<ReconciliationReport>(`/agent/reconciliation/${period}`),
+  submitReconciliation: (reportId: string, data: Partial<ReconciliationReport>) =>
+    apiClient.post(`/agent/reconciliation/${reportId}/submit`, data),
+};
+
+// Customer endpoints
+export const customerAPI = {
+  getProfile: () => apiClient.get<CustomerProfile>('/customer/profile'),
+  updateProfile: (data: Partial<CustomerProfile>) =>
+    apiClient.put<CustomerProfile>('/customer/profile', data),
+  getTransactions: (page: number = 1, limit: number = 20) =>
+    apiClient.get<PaginatedResponse<CustomerTransaction>>(
+      `/customer/transactions?page=${page}&limit=${limit}`
+    ),
+  getTransaction: (id: string) =>
+    apiClient.get<CustomerTransaction>(`/customer/transactions/${id}`),
+  deposit: (amount: number, description: string) =>
+    apiClient.post<CustomerTransaction>('/customer/deposit', { amount, description }),
+  withdraw: (amount: number, description: string) =>
+    apiClient.post<CustomerTransaction>('/customer/withdraw', { amount, description }),
+  transfer: (toCustomerId: string, amount: number, description: string) =>
+    apiClient.post<CustomerTransaction>('/customer/transfer', {
+      toCustomerId,
+      amount,
+      description,
+    }),
+};
